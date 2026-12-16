@@ -2099,7 +2099,7 @@
     <style>
       html{scroll-behavior:smooth}
       section[id],header[id]{scroll-margin-top:88px}
-      .barra-superior{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:linear-gradient(180deg,rgba(16,46,32,.82),rgba(11,34,23,.72));border-bottom:1px solid rgba(201,168,106,.45);box-shadow:0 12px 34px rgba(5,18,11,.34),inset 0 1px 0 rgba(245,239,224,.10);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);font-family:inherit}
+      .barra-superior{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:10px 18px;background:linear-gradient(180deg,rgba(16,46,32,.82),rgba(11,34,23,.72));border-bottom:1px solid rgba(201,168,106,.45);box-shadow:0 12px 34px rgba(5,18,11,.34),inset 0 1px 0 rgba(245,239,224,.10);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);font-family:inherit}
       .barra-superior::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(227,192,124,.85),transparent)}
       .barra-marca{display:flex;align-items:center;gap:12px;color:#f5efe0;text-decoration:none;min-width:0}
       .barra-escudo{flex:0 0 auto;width:42px;height:42px;border:1px solid rgba(227,192,124,.9);border-radius:50%;display:grid;place-items:center;color:#e3c07c;font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;font-weight:600;letter-spacing:1px;background:radial-gradient(circle at 32% 26%,rgba(227,192,124,.34),rgba(201,168,106,.08) 58%,rgba(9,26,17,.35));box-shadow:inset 0 0 0 3px rgba(13,38,26,.55),inset 0 0 0 4px rgba(201,168,106,.28),0 6px 16px rgba(0,0,0,.28)}
@@ -2150,31 +2150,24 @@
       /* La barra es fija: el hero respira debajo de ella, sin solapes */
       .hero{padding-top:112px}
       @media (max-width:640px){
-        .hero{padding-top:96px}
+        .hero{padding-top:108px}
         .barra-superior{padding:calc(9px + env(safe-area-inset-top,0px)) 12px 9px;gap:8px}
-        .barra-nombre strong{font-size:15px}
-        .barra-nombre span{display:none}
-        .barra-escudo{width:36px;height:36px;font-size:14px}
-        /* En móvil, Solicitar plaza vive dentro del panel del menú */
-        .barra-cta{display:none}
+        .barra-cta{padding:11px 14px;font-size:13.5px;white-space:nowrap}
         .menu-boton{padding:11px 15px;min-height:48px}
         .menu-panel{width:min(calc(100vw - 24px),356px);max-height:calc(100dvh - 92px)}
       }
       @media (max-width:420px){
-        /* Solo escudo + Menú: nada se monta sobre nada */
-        .barra-nombre{display:none}
-        .hero{padding-top:92px}
+        /* Solo Solicitar plaza + Menú: nada se monta sobre nada */
+        .hero{padding-top:104px}
         .hero-top{gap:12px}
+        .barra-cta{padding:11px 12px;font-size:13px}
+        .menu-boton{padding:11px 13px}
       }
       @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.menu-panel,.menu-fondo,.menu-panel a{transition:none}.menu-secciones.abierto .menu-panel a,.menu-secciones.abierto .menu-grupo-titulo,.menu-secciones.abierto .menu-cabecera{animation:none}}
 
     </style>
     <div class="menu-fondo" id="menuFondo" aria-hidden="true"></div>
     <header class="barra-superior">
-      <a class="barra-marca" href="#inicio" aria-label="CH Paraíso del Pinar, ir al inicio">
-        <span class="barra-escudo" aria-hidden="true">PP</span>
-        <span class="barra-nombre"><strong>CH Paraíso del Pinar</strong><span>El Sauzal · Tenerife</span></span>
-      </a>
       <div class="barra-acciones">
         <a class="barra-cta" href="#formulario">Solicitar plaza</a>
         <nav class="menu-secciones" id="menuSecciones" aria-label="Secciones de la página">
@@ -2182,7 +2175,7 @@
             <span class="rayas" aria-hidden="true"><span></span><span></span><span></span></span> Menú
           </button>
           <div class="menu-panel" id="menuPanel" role="menu">
-            <div class="menu-cabecera" style="--i:0"><span class="barra-escudo" aria-hidden="true">PP</span><div><strong>CH Paraíso del Pinar</strong><span>El Sauzal · Tenerife</span></div></div>
+            <div class="menu-cabecera" style="--i:0"><div><strong>CH Paraíso del Pinar</strong><span>El Sauzal · Tenerife</span></div></div>
             <div class="menu-grupo">
               <div class="menu-grupo-titulo" style="--i:1">Descubre</div>
               <a href="#inicio" style="--i:2"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/></svg></span>Inicio<span class="flecha" aria-hidden="true">›</span></a>
