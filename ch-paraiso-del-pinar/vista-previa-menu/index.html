@@ -1490,7 +1490,7 @@
           { key: "medicacion", label: "¿Toma medicación?", type: "select", req: true, options: ["Sí", "No", "Aún no lo sé"] },
           { key: "cuidadosEspeciales", label: "¿Necesita cuidados especiales?", type: "select", req: true, options: ["Sí", "No", "Aún no lo sé"] },
           { key: "alimentacion", label: "Alimentación actual", type: "select", req: true, options: ["Solo forraje o pasto", "Forraje y pienso", "Ración especial o pautada", "Otra alimentación", "Aún no lo sé"] },
-          { key: "alojamiento", label: "Alojamiento que buscas", type: "select", req: true, options: ["Box", "Paddock", "Box con salidas al paddock", "Quiero orientación", "Otro alojamiento"] },
+          { key: "alojamiento", label: "Alojamiento que buscas", type: "select", req: true, options: ["Paddock", "Paddock con suelta diaria", "Quiero orientación", "Otro alojamiento"] },
           { key: "fechaEntrada", label: "Entrada orientativa (opcional)", type: "date", req: false },
           { key: "flexibilidad", label: "Flexibilidad de la fecha", type: "select", req: true, options: ["La fecha es flexible", "Necesito una fecha concreta", "Aún no tengo fecha"] }
         ];
@@ -1857,20 +1857,29 @@
         var COMPROMISO_TEXT = "Me comprometo a respetar las indicaciones del equipo y a pedir permiso antes de acceder a las zonas de caballos o interactuar con ellos.";
         function buildWhatsAppMessage(priceLine) {
           var lines = [];
-          lines.push("Hola, Alexandra. Te envío mi solicitud de CH Paraíso del Pinar.");
+          lines.push("🐴 *Nueva solicitud · CH Paraíso del Pinar*");
           lines.push("");
-          lines.push("Referencia: " + reference);
-          lines.push("Motivo: " + (REASON_LABELS[getReason()] || ""));
+          lines.push("*Referencia:* " + reference);
+          lines.push("*Motivo:* " + (REASON_LABELS[getReason()] || ""));
           collectSections().forEach(function (sec) {
             if (sec.title === "Motivo") return;
             lines.push("");
-            lines.push("— " + sec.title + " —");
-            sec.rows.forEach(function (r) { lines.push(r[0] + ": " + r[1]); });
+            lines.push("━━━━━━━━━━━━");
+            lines.push("*" + sec.title.toUpperCase() + "*");
+            sec.rows.forEach(function (r) {
+              lines.push("*" + r[0] + ":* " + r[1]);
+            });
           });
           lines.push("");
-          lines.push("— Compromiso —");
-          lines.push("Compromiso aceptado: " + COMPROMISO_TEXT);
-          if (priceLine) { lines.push(""); lines.push(priceLine); }
+          lines.push("━━━━━━━━━━━━");
+          lines.push("*COMPROMISO*");
+          lines.push("✅ Aceptado: " + COMPROMISO_TEXT);
+          if (priceLine) {
+            lines.push("");
+            lines.push("━━━━━━━━━━━━");
+            lines.push("*PRECIO*");
+            lines.push("💶 " + priceLine);
+          }
           return lines.join("\n");
         }
         function buildWhatsAppUrl(priceLine) {
