@@ -2067,23 +2067,28 @@
           wrap.className = "request-card";
           var h = document.createElement("h3");
           h.textContent = "Tu tarjeta de solicitud";
+          var isPupilaje = getReason() === "pupilaje";
           var note = document.createElement("p");
           note.className = "request-note";
-          note.textContent = "Envía la solicitud por WhatsApp con el texto ya redactado y, si puedes, adjunta también esta tarjeta descargándola o compartiéndola.";
+          note.textContent = isPupilaje
+            ? "Para enviar tu solicitud, confirma primero el precio con el botón de la tarjeta de precio de arriba: se abrirá WhatsApp con tu solicitud completa. Descarga o comparte esta tarjeta y, si puedes, adjúntala también en WhatsApp."
+            : "Envía la solicitud por WhatsApp con el texto ya redactado y, si puedes, adjunta también esta tarjeta descargándola o compartiéndola.";
           var canvas = document.createElement("canvas");
           canvas.style.display = "none";
           var img = document.createElement("img");
           img.alt = "Tarjeta resumen de tu solicitud a CH Paraíso del Pinar";
           var actions = document.createElement("div");
           actions.className = "request-actions";
-          var wa = document.createElement("a");
-          wa.className = "btn btn-whats";
-          wa.target = "_blank"; wa.rel = "noopener noreferrer";
-          wa.textContent = "Enviar solicitud por WhatsApp";
-          if (getReason() === "pupilaje") {
-            var amount = String.fromCharCode(52, 53, 48);
-            wa.href = buildWhatsAppUrl("He visto la pensión completa de " + amount + " €/mes y este precio resuena conmigo. Quiero que me contactes para seguir hablando.");
-          } else {
+          /* En pupilaje el único envío por WhatsApp es el CTA de la
+             tarjeta de precio (el filtro): esta tarjeta imagen no
+             lleva botón de envío propio, solo descargar/compartir.
+             En el resto de motivos se mantiene como respaldo. */
+          var wa = null;
+          if (!isPupilaje) {
+            wa = document.createElement("a");
+            wa.className = "btn btn-whats";
+            wa.target = "_blank"; wa.rel = "noopener noreferrer";
+            wa.textContent = "Enviar solicitud por WhatsApp";
             wa.href = buildWhatsAppUrl();
           }
           var dl = document.createElement("a");
@@ -2095,7 +2100,8 @@
           shareBtn.className = "btn btn-outline";
           shareBtn.textContent = "Compartir tarjeta";
           shareBtn.style.display = "none";
-          actions.appendChild(wa); actions.appendChild(dl); actions.appendChild(shareBtn);
+          if (wa) actions.appendChild(wa);
+          actions.appendChild(dl); actions.appendChild(shareBtn);
           wrap.appendChild(h); wrap.appendChild(note); wrap.appendChild(img);
           wrap.appendChild(canvas); wrap.appendChild(actions);
           slot.appendChild(wrap);
