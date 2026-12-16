@@ -556,6 +556,14 @@
       }
       .price-card .btn { display: block; text-align: center; }
       .price-note { font-size: 0.92rem; margin-top: 14px; }
+
+      .request-card { margin: 28px auto 6px; max-width: 520px; text-align: center; }
+      .request-card h3 { font-size: 1.6rem; color: var(--green); margin: 0 0 8px; }
+      @media (prefers-color-scheme: dark) { .request-card h3 { color: var(--ink); } }
+      .request-card .request-note { font-size: 0.92rem; margin: 0 auto 16px; }
+      .request-card img { width: 100%; max-width: 420px; height: auto; border-radius: 18px; border: 1px solid var(--gold); box-shadow: 0 18px 40px rgba(21,42,31,0.28); }
+      .request-actions { display: grid; gap: 10px; margin-top: 16px; }
+      .request-actions .btn { display: block; text-align: center; cursor: pointer; font-family: inherit; }
       .honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
       footer.site {
@@ -1383,6 +1391,7 @@
                 <p style="margin-top:10px;font-size:0.92rem">Si WhatsApp no se ha abierto, pulsa este botón: lleva tu solicitud completa ya escrita, con tu referencia. Recuerda pulsar «Enviar» una vez allí.</p>
               </div>
               <div id="priceCardSlot"></div>
+              <div id="requestCardSlot"></div>
               <p style="margin-top:18px">Si necesitas contarme algo más mientras tanto, puedes escribirme a través de <a href="https://www.instagram.com/agdressage/" target="_blank" rel="noopener noreferrer">Instagram · @agdressage</a>.</p>
             </div>
           </div>
@@ -1967,6 +1976,157 @@
           note.textContent = "Si este precio resuena contigo, pulsa el botón: se abrirá WhatsApp con tu solicitud completa y tu confirmación, y solo tendrás que pulsar «Enviar» allí. Si no resuena, no me llegará nada.";
           slot.appendChild(note);
         }
+
+        /* ---------- Tarjeta imagen de la solicitud ----------
+           WhatsApp, desde un enlace web, solo recibe texto ya
+           redactado: no se puede adjuntar una imagen generada al
+           mensaje de la persona. Por eso la tarjeta se genera aquí,
+           en su navegador, para que la descargue o la comparta y,
+           si puede, la adjunte en WhatsApp junto al texto. */
+        function summaryRows() {
+          var rows = [
+            ["Referencia", reference || ""],
+            ["Motivo", REASON_LABELS[getReason()] || ""]
+          ];
+          if (getReason() === "pupilaje") {
+            horseList.querySelectorAll(".horse-card").forEach(function (card, i) {
+              var idx = card.dataset.horse;
+              var nombre = val(horseFieldId(idx, "nombre"));
+              var edad = val(horseFieldId(idx, "edad"));
+              var aloj = val(horseFieldId(idx, "alojamiento"));
+              rows.push(["Caballo " + (i + 1), nombre + (edad ? " · " + edad + " años" : "")]);
+              if (aloj) rows.push(["Alojamiento", aloj]);
+            });
+          }
+          rows.push(["Contacto", val("contactNombre")]);
+          var via = val("contactTel") || val("contactEmail");
+          if (via) rows.push([val("contactTel") ? "Teléfono / WhatsApp" : "Correo", via]);
+          return rows.filter(function (r) { return r[1]; });
+        }
+        function wrapText(ctx, text, maxWidth) {
+          var words = String(text).split(/\s+/), lines = [], line = "";
+          words.forEach(function (w) {
+            var test = line ? line + " " + w : w;
+            if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; }
+            else line = test;
+          });
+          if (line) lines.push(line);
+          return lines;
+        }
+        function drawRequestCard(canvas, logoImg) {
+          var W = 1080, H = 1350, ctx = canvas.getContext("2d");
+          canvas.width = W; canvas.height = H;
+          var grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, "#1e3d31"); grad.addColorStop(1, "#122a20");
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = "#c49a4a"; ctx.lineWidth = 4;
+          ctx.strokeRect(36, 36, W - 72, H - 72);
+          ctx.strokeStyle = "rgba(196,154,74,0.45)"; ctx.lineWidth = 2;
+          ctx.strokeRect(56, 56, W - 112, H - 112);
+          var y = 110;
+          if (logoImg && logoImg.naturalWidth) {
+            var lh = 210, lw = lh * logoImg.naturalWidth / logoImg.naturalHeight;
+            if (lw > 560) { lw = 560; lh = lw * logoImg.naturalHeight / logoImg.naturalWidth; }
+            ctx.drawImage(logoImg, (W - lw) / 2, y, lw, lh);
+            y += lh + 36;
+          }
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#d3ab5e";
+          ctx.font = "600 34px Jost, sans-serif";
+          ctx.fillText("N U E V A   S O L I C I T U D", W / 2, y); y += 74;
+          ctx.fillStyle = "#fffdf6";
+          ctx.font = "600 72px 'Cormorant Garamond', Georgia, serif";
+          ctx.fillText("CH Paraíso del Pinar", W / 2, y); y += 34;
+          ctx.strokeStyle = "#c49a4a"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(W / 2 - 130, y); ctx.lineTo(W / 2 + 130, y); ctx.stroke();
+          y += 66;
+          var rows = summaryRows();
+          var valueSize = rows.length > 8 ? 40 : 46;
+          rows.forEach(function (r) {
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#d3ab5e";
+            ctx.font = "600 28px Jost, sans-serif";
+            ctx.fillText(r[0].toUpperCase(), 130, y); y += 52;
+            ctx.fillStyle = "#f3ecdb";
+            ctx.font = "400 " + valueSize + "px Jost, sans-serif";
+            wrapText(ctx, r[1], W - 260).slice(0, 2).forEach(function (line) {
+              ctx.fillText(line, 130, y); y += valueSize + 14;
+            });
+            y += 26;
+          });
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#d3ab5e";
+          ctx.font = "italic 600 38px 'Cormorant Garamond', Georgia, serif";
+          ctx.fillText("Alexandra Díaz · El Sauzal, Tenerife", W / 2, H - 105);
+        }
+        function renderRequestCard() {
+          var slot = el("requestCardSlot");
+          if (!slot || slot.dataset.done) return;
+          slot.dataset.done = "1";
+          var wrap = document.createElement("div");
+          wrap.className = "request-card";
+          var h = document.createElement("h3");
+          h.textContent = "Tu tarjeta de solicitud";
+          var note = document.createElement("p");
+          note.className = "request-note";
+          note.textContent = "Envía la solicitud por WhatsApp con el texto ya redactado y, si puedes, adjunta también esta tarjeta descargándola o compartiéndola.";
+          var canvas = document.createElement("canvas");
+          canvas.style.display = "none";
+          var img = document.createElement("img");
+          img.alt = "Tarjeta resumen de tu solicitud a CH Paraíso del Pinar";
+          var actions = document.createElement("div");
+          actions.className = "request-actions";
+          var wa = document.createElement("a");
+          wa.className = "btn btn-whats";
+          wa.target = "_blank"; wa.rel = "noopener noreferrer";
+          wa.textContent = "Enviar solicitud por WhatsApp";
+          if (getReason() === "pupilaje") {
+            var amount = String.fromCharCode(52, 53, 48);
+            wa.href = buildWhatsAppUrl("He visto la pensión completa de " + amount + " €/mes y este precio resuena conmigo. Quiero que me contactes para seguir hablando.");
+          } else {
+            wa.href = buildWhatsAppUrl();
+          }
+          var dl = document.createElement("a");
+          dl.className = "btn btn-gold";
+          dl.textContent = "Descargar tarjeta";
+          dl.download = "solicitud-" + (reference || "paraiso-del-pinar") + ".png";
+          var shareBtn = document.createElement("button");
+          shareBtn.type = "button";
+          shareBtn.className = "btn btn-outline";
+          shareBtn.textContent = "Compartir tarjeta";
+          shareBtn.style.display = "none";
+          actions.appendChild(wa); actions.appendChild(dl); actions.appendChild(shareBtn);
+          wrap.appendChild(h); wrap.appendChild(note); wrap.appendChild(img);
+          wrap.appendChild(canvas); wrap.appendChild(actions);
+          slot.appendChild(wrap);
+          var blobUrl = null, cardFile = null;
+          function finish() {
+            canvas.toBlob(function (blob) {
+              if (!blob) return;
+              if (blobUrl) URL.revokeObjectURL(blobUrl);
+              blobUrl = URL.createObjectURL(blob);
+              img.src = blobUrl;
+              dl.href = blobUrl;
+              cardFile = new File([blob], dl.download, { type: "image/png" });
+              if (navigator.canShare && navigator.canShare({ files: [cardFile] })) {
+                shareBtn.style.display = "";
+              }
+            }, "image/png");
+          }
+          var logo = document.querySelector(".brand-logo");
+          function draw() { drawRequestCard(canvas, logo); finish(); }
+          if (logo && logo.complete && logo.naturalWidth) draw();
+          else if (logo) { logo.addEventListener("load", draw, { once: true }); draw(); }
+          else draw();
+          shareBtn.addEventListener("click", function () {
+            if (!cardFile || !navigator.share) return;
+            navigator.share({
+              files: [cardFile],
+              title: "Solicitud CH Paraíso del Pinar",
+              text: "Mi solicitud " + (reference || "") + " para CH Paraíso del Pinar"
+            }).catch(function () {});
+          });
+        }
         function showSuccess(waUrl) {
           if (!reference) reference = makeReference();
           el("formMain").hidden = true;
@@ -1984,6 +2144,7 @@
             if (generic && generic.parentElement) generic.parentElement.style.display = "none";
           }
           showPriceCard();
+          renderRequestCard();
           document.getElementById("formulario").scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
