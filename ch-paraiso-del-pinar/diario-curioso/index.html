@@ -23,6 +23,12 @@ select,textarea{width:100%;padding:13px;border-radius:14px;border:1px solid #d8c
 .check span{font-weight:600;color:#21352a}.check small{display:block;font-weight:400;color:#728174;margin-top:2px}
 .progress{height:10px;background:#e9e0c9;border-radius:999px;overflow:hidden;margin:10px 0 4px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a84c,#d8b96a);transition:width .3s}
 .saved{display:none;text-align:center;color:#173626;font-weight:600;margin-top:12px}
+.pills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.pills.four{grid-template-columns:repeat(2,1fr)}
+.pill{border:1.5px solid #d8cba9;background:#fff;color:#43584b;border-radius:999px;padding:13px 8px;font-weight:600;width:auto}
+.pill.on{background:#173626;color:#f3d98b;border-color:#173626}.pill.green.on{background:#2d7a45;color:#fff}.pill.amber.on{background:#d99a26;color:#fff}.pill.red.on{background:#b23a2e;color:#fff}
+.bigbtn{background:linear-gradient(135deg,#d8b96a,#b8933f);color:#10281d;margin:12px 0}
+input[type=number],input[type=date]{width:100%;padding:13px;border-radius:14px;border:1px solid #d8cba9;margin:7px 0 12px;font:inherit;background:#fff}
+.count{font-family:"Cormorant Garamond",serif;font-size:34px;color:#173626}.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compare .photo{height:150px;font-size:22px;margin:0}
 @media(max-width:560px){h1{font-size:44px}.grid{grid-template-columns:1fr 1fr}.card{padding:17px}}
 </style></head><body><main class="wrap">
 <div class="brand">CH Paraíso del Pinar</div><h1>Diario de Curioso</h1><div class="sub">Su día a día, cuidado y contado con cariño · Vista del propietario</div>
@@ -39,6 +45,17 @@ select,textarea{width:100%;padding:13px;border-radius:14px;border:1px solid #d8c
 <section class="card"><h2>Hoy</h2><div class="photo">Foto del día</div>
 <div class="chips"><span class="chip">✓ Comió bien</span><span class="chip">✓ Agua revisada</span><span class="chip">✓ Paddock limpio</span><span class="chip">✓ Tranquilo</span><span class="chip">Sin incidencias</span></div>
 <p class="note">Curioso ha estado tranquilo, ha comido con ganas y ha disfrutado su tiempo al aire libre.</p></section>
+
+<section class="card"><h2>Salud y próximas fechas</h2><div class="grid">
+<div class="item"><div class="label">Herrador</div><div class="count">en 18 días</div><div class="small">Cuenta atrás automática</div></div>
+<div class="item"><div class="label">Vacunas</div><div class="count">en 42 días</div><div class="small">Aviso antes de vencer</div></div>
+<div class="item"><div class="label">Desparasitación</div><div class="count">en 9 días</div><div class="small">Aviso antes de vencer</div></div>
+<div class="item"><div class="label">Peso mensual</div><div class="count">— kg</div><div class="small">Apuntar una vez al mes</div></div>
+</div></section>
+
+<section class="card"><h2>Foto comparativa mensual</h2><div class="compare"><div class="photo">Mes pasado</div><div class="photo">Este mes</div></div><p class="note">Misma postura y luz cada mes para ver su evolución.</p></section>
+
+<section class="card"><h2>Resumen del domingo</h2><p class="note">Semana tranquila: comió bien, sin incidencias y con su foto de cada día. El propietario lo recibe resumido el domingo.</p></section>
 
 <section class="card"><h2>Historial</h2>
 <div class="day"><div class="date">Ayer</div><div class="chips"><span class="chip">✓ Comió bien</span><span class="chip">✓ Activo</span><span class="chip">Sin incidencias</span></div><p class="note">Buen día, curioso y atento a todo lo que pasaba en las cuadras.</p></div>
@@ -57,8 +74,12 @@ select,textarea{width:100%;padding:13px;border-radius:14px;border:1px solid #d8c
 <label class="check"><input type="checkbox"><span>Foto del día<small>Foto o vídeo para el propietario</small></span></label>
 <label class="check"><input type="checkbox"><span>Nota<small>Nota breve del día escrita abajo</small></span></label>
 </div>
+<button class="bigbtn" id="noInc">✓ Sin incidencias hoy</button>
+<p class="label">Semáforo de estado</p><div class="pills" data-group="estado"><button class="pill green">● Verde · bien</button><button class="pill amber">● Ámbar · vigilar</button><button class="pill red">● Rojo · avisar</button></div>
+<p class="label">Hoy trabajó</p><div class="pills four" data-group="trabajo"><button class="pill">Pista</button><button class="pill">Paseo</button><button class="pill">Descanso</button><button class="pill">Suelta</button></div>
+<label>Peso mensual (kg)<input type="number" id="peso" placeholder="Ej. 512"></label>
 <label>Nota del día<textarea id="nota" rows="3" placeholder="Incidencias, veterinario, herrador, algo a saber…"></textarea></label>
-<button id="save">Guardar en el diario</button><p class="saved" id="saved">✓ Guardado en el diario de Curioso</p></section>
+<button id="save">Guardar en el diario</button><p class="saved" id="saved">✓ Guardado · Aviso al propietario si hay incidencia o foto nueva</p></section>
 <script>
 const boxes=[...document.querySelectorAll('#checks input')],bar=document.getElementById('bar'),count=document.getElementById('count');
 function upd(){const n=boxes.filter(b=>b.checked).length;bar.style.width=(n/boxes.length*100)+'%';count.textContent=n+' de '+boxes.length+' hechos';localStorage.setItem('diario-curioso-checks',JSON.stringify(boxes.map(b=>b.checked)))}
@@ -66,6 +87,8 @@ try{JSON.parse(localStorage.getItem('diario-curioso-checks')||'[]').forEach((v,i
 boxes.forEach(b=>b.addEventListener('change',upd));upd();
 document.getElementById('save').onclick=()=>{localStorage.setItem('diario-curioso-nota',document.getElementById('nota').value);document.getElementById('saved').style.display='block'};
 document.getElementById('nota').value=localStorage.getItem('diario-curioso-nota')||'';
+document.querySelectorAll('[data-group]').forEach(g=>g.querySelectorAll('.pill').forEach(p=>p.onclick=()=>{g.querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));p.classList.add('on');localStorage.setItem('diario-'+g.dataset.group,p.textContent)}));
+document.getElementById('noInc').onclick=()=>{boxes[5].checked=true;upd();document.getElementById('saved').style.display='block'};
 </script>
 <p class="small">Prueba visual · Datos de ejemplo · CH Paraíso del Pinar, El Sauzal, Tenerife</p>
 </main></body></html>
