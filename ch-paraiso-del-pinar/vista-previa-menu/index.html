@@ -2147,16 +2147,25 @@
       .menu-volver{display:inline-flex;align-items:center;min-height:44px;text-align:center;color:#d8cba8;font-size:13.5px;padding:10px 8px}
       .menu-fondo{position:fixed;inset:0;z-index:9998;background:rgba(5,18,11,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .26s,visibility .26s}
       .menu-fondo.visible{opacity:1;visibility:visible}
+      /* La barra es fija: el hero respira debajo de ella, sin solapes */
+      .hero{padding-top:112px}
       @media (max-width:640px){
-        .barra-superior{padding:9px 12px}
-        .barra-nombre strong{font-size:16px}
+        .hero{padding-top:96px}
+        .barra-superior{padding:calc(9px + env(safe-area-inset-top,0px)) 12px 9px;gap:8px}
+        .barra-nombre strong{font-size:15px}
         .barra-nombre span{display:none}
         .barra-escudo{width:36px;height:36px;font-size:14px}
-        .barra-cta{padding:11px 14px;font-size:13.5px}
+        /* En móvil, Solicitar plaza vive dentro del panel del menú */
+        .barra-cta{display:none}
         .menu-boton{padding:11px 15px;min-height:48px}
-        .menu-panel{width:min(90vw,356px)}
+        .menu-panel{width:min(calc(100vw - 24px),356px);max-height:calc(100dvh - 92px)}
       }
-      @media (max-width:380px){.barra-cta{display:none}}
+      @media (max-width:420px){
+        /* Solo escudo + Menú: nada se monta sobre nada */
+        .barra-nombre{display:none}
+        .hero{padding-top:92px}
+        .hero-top{gap:12px}
+      }
       @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.menu-panel,.menu-fondo,.menu-panel a{transition:none}.menu-secciones.abierto .menu-panel a,.menu-secciones.abierto .menu-grupo-titulo,.menu-secciones.abierto .menu-cabecera{animation:none}}
 
     </style>
