@@ -1,0 +1,47 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Diario de Curioso · CH Paraíso del Pinar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui;color:#21352a;background:linear-gradient(180deg,#10281d,#173626 340px,#f4efe4 341px);min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:22px 18px 48px}
+.brand{color:#d8b96a;letter-spacing:.22em;text-transform:uppercase;font-size:11px;text-align:center}
+h1{font-family:"Cormorant Garamond",serif;color:#fff;font-size:52px;line-height:1;text-align:center;margin:10px 0 4px;font-weight:600}
+.sub{color:#d9e4d8;text-align:center;font-size:14px;margin-bottom:22px}
+.card{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid rgba(216,185,106,.55);border-radius:24px;padding:20px;margin:16px 0;box-shadow:0 18px 45px rgba(16,40,29,.16)}
+h2{font-family:"Cormorant Garamond",serif;font-size:30px;margin:0 0 12px;color:#173626}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.item{background:#fff;border:1px solid #e7ddc8;border-radius:16px;padding:14px}
+.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a743f}.value{font-weight:600;margin-top:5px}
+.day{border-left:3px solid #c9a84c;padding-left:16px;margin:18px 0}.date{font-family:"Cormorant Garamond",serif;font-size:24px;color:#173626}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{background:#eef3ea;border:1px solid #cfdcc9;border-radius:999px;padding:7px 11px;font-size:13px}
+.note{line-height:1.55;color:#43584b}.photo{height:190px;border-radius:18px;background:linear-gradient(135deg,#2d5a3d,#d8b96a);display:grid;place-items:center;color:#fff;font-family:"Cormorant Garamond",serif;font-size:28px;margin:12px 0}
+button{width:100%;border:0;border-radius:999px;padding:15px;background:#173626;color:#f3d98b;font-weight:600;font-size:15px}
+select,textarea{width:100%;padding:13px;border-radius:14px;border:1px solid #d8cba9;margin:7px 0 12px;font:inherit;background:#fff}
+.small{font-size:12px;color:#728174;text-align:center;line-height:1.5}
+@media(max-width:560px){h1{font-size:44px}.grid{grid-template-columns:1fr 1fr}.card{padding:17px}}
+</style></head><body><main class="wrap">
+<div class="brand">CH Paraíso del Pinar</div><h1>Diario de Curioso</h1><div class="sub">Su día a día, cuidado y contado con cariño · Vista del propietario</div>
+
+<section class="card"><h2>Ficha</h2><div class="grid">
+<div class="item"><div class="label">Caballo</div><div class="value">Curioso</div></div>
+<div class="item"><div class="label">Alojamiento</div><div class="value">Paddock al aire libre</div></div>
+<div class="item"><div class="label">Forraje</div><div class="value">Red slow feed</div></div>
+<div class="item"><div class="label">Rutina</div><div class="value">Desayuno y cena</div></div>
+<div class="item"><div class="label">Veterinario</div><div class="value">Al día</div></div>
+<div class="item"><div class="label">Herrador</div><div class="value">Al día</div></div>
+</div></section>
+
+<section class="card"><h2>Hoy</h2><div class="photo">Foto del día</div>
+<div class="chips"><span class="chip">✓ Comió bien</span><span class="chip">✓ Agua revisada</span><span class="chip">✓ Paddock limpio</span><span class="chip">✓ Tranquilo</span><span class="chip">Sin incidencias</span></div>
+<p class="note">Curioso ha estado tranquilo, ha comido con ganas y ha disfrutado su tiempo al aire libre.</p></section>
+
+<section class="card"><h2>Historial</h2>
+<div class="day"><div class="date">Ayer</div><div class="chips"><span class="chip">✓ Comió bien</span><span class="chip">✓ Activo</span><span class="chip">Sin incidencias</span></div><p class="note">Buen día, curioso y atento a todo lo que pasaba en las cuadras.</p></div>
+<div class="day"><div class="date">Anteayer</div><div class="chips"><span class="chip">✓ Comió bien</span><span class="chip">✓ Tranquilo</span><span class="chip">Sin incidencias</span></div><p class="note">Descanso, forraje y paseo tranquilo por la finca.</p></div>
+</section>
+
+<section class="card"><h2>Apuntar el día</h2><p class="note">Solo para Alexandra. En la versión real, cada propietario verá únicamente el diario de su caballo.</p>
+<label>Comida<select><option>Comió bien</option><option>Dejó algo</option><option>No quiso comer</option></select></label>
+<label>Estado<select><option>Tranquilo</option><option>Activo</option><option>Raro, vigilar</option></select></label>
+<label>Nota del día<textarea rows="3" placeholder="Incidencias, foto, veterinario, herrador…"></textarea></label>
+<button>Guardar en el diario</button></section>
+<p class="small">Prueba visual · Datos de ejemplo · CH Paraíso del Pinar, El Sauzal, Tenerife</p>
+</main></body></html>
