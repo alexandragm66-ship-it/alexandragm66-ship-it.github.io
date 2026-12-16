@@ -2059,6 +2059,92 @@
           ctx.font = "italic 600 38px 'Cormorant Garamond', Georgia, serif";
           ctx.fillText("Alexandra Díaz · El Sauzal, Tenerife", W / 2, H - 105);
         }
+
+        /* PDF de la solicitud, generado en el navegador sin servidor:
+           portada con la tarjeta verde/dorada y páginas de detalle
+           con todos los datos. Se descarga o se comparte como
+           archivo (WhatsApp) cuando el navegador lo permite. */
+        function drawDetailPages() {
+          var pages = [], W = 1080, H = 1350;
+          var items = [];
+          items.push({ t: "head", text: "Referencia " + (reference || "") });
+          collectSections().forEach(function (sec) {
+            items.push({ t: "sec", text: sec.title });
+            sec.rows.forEach(function (r) { items.push({ t: "row", label: r[0], text: r[1] }); });
+          });
+          items.push({ t: "sec", text: "Compromiso" });
+          items.push({ t: "row", label: "Compromiso aceptado", text: COMPROMISO_TEXT });
+          var canvas, ctx, y;
+          function newPage() {
+            canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
+            ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#f7f1e3"; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#1e3d31"; ctx.fillRect(0, 0, W, 150);
+            ctx.strokeStyle = "#c49a4a"; ctx.lineWidth = 4; ctx.strokeRect(28, 28, W - 56, H - 56);
+            ctx.textAlign = "center"; ctx.fillStyle = "#d3ab5e";
+            ctx.font = "600 30px Jost, sans-serif";
+            ctx.fillText("C H   P A R A Í S O   D E L   P I N A R", W / 2, 78);
+            ctx.fillStyle = "#fffdf6"; ctx.font = "600 44px 'Cormorant Garamond', Georgia, serif";
+            ctx.fillText("Solicitud completa", W / 2, 128);
+            y = 215; pages.push(canvas);
+          }
+          newPage();
+          items.forEach(function (it) {
+            ctx.textAlign = "left";
+            if (it.t === "head") {
+              ctx.fillStyle = "#1e3d31"; ctx.font = "600 40px Jost, sans-serif";
+              ctx.fillText(it.text, 90, y); y += 60; return;
+            }
+            if (it.t === "sec") {
+              if (y > H - 220) newPage();
+              y += 18; ctx.fillStyle = "#1e3d31";
+              ctx.font = "600 46px 'Cormorant Garamond', Georgia, serif";
+              ctx.fillText(it.text, 90, y); y += 22;
+              ctx.strokeStyle = "#c49a4a"; ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.moveTo(90, y); ctx.lineTo(300, y); ctx.stroke(); y += 48; return;
+            }
+            ctx.font = "400 36px Jost, sans-serif";
+            var lines = wrapText(ctx, it.text, W - 180);
+            if (y + 44 + lines.length * 46 > H - 110) newPage();
+            ctx.fillStyle = "#a67c2e"; ctx.font = "600 26px Jost, sans-serif";
+            ctx.fillText(it.label.toUpperCase(), 90, y); y += 44;
+            ctx.fillStyle = "#24382f"; ctx.font = "400 36px Jost, sans-serif";
+            lines.forEach(function (line) { ctx.fillText(line, 90, y); y += 46; });
+            y += 20;
+          });
+          return pages;
+        }
+        function canvasJpeg(cv) {
+          return new Promise(function (res) {
+            cv.toBlob(function (b) { b.arrayBuffer().then(function (ab) { res(new Uint8Array(ab)); }); }, "image/jpeg", 0.92);
+          });
+        }
+        function buildPdfBlob(images) {
+          var enc = new TextEncoder(), parts = [], offsets = [], pos = 0;
+          function push(data) { var b = typeof data === "string" ? enc.encode(data) : data; parts.push(b); pos += b.length; }
+          function obj(num, body) { offsets[num] = pos; push(num + " 0 obj\n"); if (typeof body === "function") body(); else push(body); push("\nendobj\n"); }
+          var n = images.length, kids = [];
+          for (var i = 0; i < n; i++) kids.push((3 + i * 3) + " 0 R");
+          push("%PDF-1.4\n");
+          obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+          obj(2, "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>");
+          images.forEach(function (img, i) {
+            var pageNum = 3 + i * 3, contentNum = pageNum + 1, imgNum = pageNum + 2;
+            var pw = 595, ph = Math.round(595 * img.h / img.w);
+            obj(pageNum, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw + " " + ph + "] /Resources << /XObject << /Im" + i + " " + imgNum + " 0 R >> >> /Contents " + contentNum + " 0 R >>");
+            var content = "q " + pw + " 0 0 " + ph + " 0 0 cm /Im" + i + " Do Q";
+            obj(contentNum, "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
+            obj(imgNum, function () {
+              push("<< /Type /XObject /Subtype /Image /Width " + img.w + " /Height " + img.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + img.bytes.length + " >>\nstream\n");
+              push(img.bytes); push("\nendstream");
+            });
+          });
+          var xref = pos, total = 3 + n * 3;
+          push("xref\n0 " + total + "\n0000000000 65535 f \n");
+          for (var j = 1; j < total; j++) push(String(offsets[j]).padStart(10, "0") + " 00000 n \n");
+          push("trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF");
+          return new Blob(parts, { type: "application/pdf" });
+        }
         function renderRequestCard() {
           var slot = el("requestCardSlot");
           if (!slot || slot.dataset.done) return;
@@ -2071,8 +2157,8 @@
           var note = document.createElement("p");
           note.className = "request-note";
           note.textContent = isPupilaje
-            ? "Para enviar tu solicitud, confirma primero el precio con el botón de la tarjeta de precio de arriba: se abrirá WhatsApp con tu solicitud completa. Descarga o comparte esta tarjeta y, si puedes, adjúntala también en WhatsApp."
-            : "Envía la solicitud por WhatsApp con el texto ya redactado y, si puedes, adjunta también esta tarjeta descargándola o compartiéndola.";
+            ? "Para enviar tu solicitud, confirma primero el precio con el botón de la tarjeta de precio de arriba: se abrirá WhatsApp con tu solicitud completa. Descarga o comparte también el PDF con todos tus datos y adjúntalo en WhatsApp."
+            : "Envía la solicitud por WhatsApp con el texto ya redactado y adjunta también el PDF con todos tus datos, descargándolo o compartiéndolo.";
           var canvas = document.createElement("canvas");
           canvas.style.display = "none";
           var img = document.createElement("img");
@@ -2100,12 +2186,22 @@
           shareBtn.className = "btn btn-outline";
           shareBtn.textContent = "Compartir tarjeta";
           shareBtn.style.display = "none";
+          var dlPdf = document.createElement("a");
+          dlPdf.className = "btn btn-gold";
+          dlPdf.textContent = "Descargar PDF";
+          dlPdf.download = "solicitud-" + (reference || "paraiso-del-pinar") + ".pdf";
+          var sharePdfBtn = document.createElement("button");
+          sharePdfBtn.type = "button";
+          sharePdfBtn.className = "btn btn-outline";
+          sharePdfBtn.textContent = "Compartir PDF por WhatsApp";
+          sharePdfBtn.style.display = "none";
           if (wa) actions.appendChild(wa);
+          actions.appendChild(dlPdf); actions.appendChild(sharePdfBtn);
           actions.appendChild(dl); actions.appendChild(shareBtn);
           wrap.appendChild(h); wrap.appendChild(note); wrap.appendChild(img);
           wrap.appendChild(canvas); wrap.appendChild(actions);
           slot.appendChild(wrap);
-          var blobUrl = null, cardFile = null;
+          var blobUrl = null, cardFile = null, pdfUrl = null, pdfFile = null;
           function finish() {
             canvas.toBlob(function (blob) {
               if (!blob) return;
@@ -2118,12 +2214,33 @@
                 shareBtn.style.display = "";
               }
             }, "image/png");
+            var canvases = [canvas].concat(drawDetailPages());
+            Promise.all(canvases.map(function (cv) {
+              return canvasJpeg(cv).then(function (bytes) { return { bytes: bytes, w: cv.width, h: cv.height }; });
+            })).then(function (images) {
+              var pdfBlob = buildPdfBlob(images);
+              if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+              pdfUrl = URL.createObjectURL(pdfBlob);
+              dlPdf.href = pdfUrl;
+              pdfFile = new File([pdfBlob], dlPdf.download, { type: "application/pdf" });
+              if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                sharePdfBtn.style.display = "";
+              }
+            }).catch(function () {});
           }
           var logo = document.querySelector(".brand-logo");
           function draw() { drawRequestCard(canvas, logo); finish(); }
           if (logo && logo.complete && logo.naturalWidth) draw();
           else if (logo) { logo.addEventListener("load", draw, { once: true }); draw(); }
           else draw();
+          sharePdfBtn.addEventListener("click", function () {
+            if (!pdfFile || !navigator.share) return;
+            navigator.share({
+              files: [pdfFile],
+              title: "Solicitud CH Paraíso del Pinar",
+              text: "Mi solicitud " + (reference || "") + " para CH Paraíso del Pinar"
+            }).catch(function () {});
+          });
           shareBtn.addEventListener("click", function () {
             if (!cardFile || !navigator.share) return;
             navigator.share({
