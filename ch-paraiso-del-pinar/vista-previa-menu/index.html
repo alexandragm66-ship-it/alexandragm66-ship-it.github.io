@@ -2095,58 +2095,121 @@
       })();
     </script>
   
-    <!-- Menú de secciones: el cliente elige qué ver -->
+    <!-- Barra superior y menú de secciones: el cliente elige qué ver -->
     <style>
       html{scroll-behavior:smooth}
-      section[id],header[id]{scroll-margin-top:76px}
-      .menu-secciones{position:fixed;top:14px;right:14px;z-index:9999;font-family:inherit}
-      .menu-boton{display:flex;align-items:center;gap:9px;background:rgba(18,53,36,.92);color:#f5efe0;border:1px solid #c9a86a;border-radius:999px;padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(6px)}
+      section[id],header[id]{scroll-margin-top:84px}
+      .barra-superior{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:linear-gradient(180deg,rgba(13,38,26,.94),rgba(13,38,26,.86));border-bottom:1px solid rgba(201,168,106,.55);box-shadow:0 10px 30px rgba(0,0,0,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:inherit}
+      .barra-marca{display:flex;align-items:center;gap:11px;color:#f5efe0;text-decoration:none;min-width:0}
+      .barra-escudo{flex:0 0 auto;width:38px;height:38px;border:1px solid #c9a86a;border-radius:50%;display:grid;place-items:center;color:#c9a86a;font-family:Georgia,serif;font-size:15px;letter-spacing:.5px;background:rgba(201,168,106,.10)}
+      .barra-nombre{line-height:1.12;white-space:nowrap}
+      .barra-nombre strong{display:block;font-family:Georgia,serif;font-size:16px;letter-spacing:.4px;font-weight:600}
+      .barra-nombre span{display:block;font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;color:#d8cba8;margin-top:2px}
+      .barra-acciones{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+      .barra-cta{background:#c9a86a;color:#123524;text-decoration:none;font-weight:800;font-size:14.5px;padding:11px 17px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+      .barra-cta:active,.barra-cta:hover{background:#dcbd82}
+      .menu-secciones{position:relative}
+      .menu-boton{display:flex;align-items:center;gap:9px;min-height:44px;background:rgba(245,239,224,.08);color:#f5efe0;border:1px solid rgba(201,168,106,.8);border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}
       .menu-boton .rayas{display:inline-flex;flex-direction:column;gap:4px}
       .menu-boton .rayas span{display:block;width:20px;height:2px;background:#c9a86a;border-radius:2px;transition:transform .25s,opacity .25s}
       .menu-secciones.abierto .rayas span:nth-child(1){transform:translateY(6px) rotate(45deg)}
       .menu-secciones.abierto .rayas span:nth-child(2){opacity:0}
       .menu-secciones.abierto .rayas span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-      .menu-panel{display:none;position:absolute;top:calc(100% + 10px);right:0;width:min(82vw,320px);max-height:calc(100dvh - 96px);overflow:auto;background:rgba(15,44,30,.97);border:1px solid #c9a86a;border-radius:18px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
-      .menu-secciones.abierto .menu-panel{display:block}
-      .menu-panel a{display:block;color:#f5efe0;text-decoration:none;padding:13px 14px;border-radius:12px;font-size:16px;line-height:1.25}
-      .menu-panel a:active,.menu-panel a:hover{background:rgba(201,168,106,.18);color:#fff}
-      .menu-panel .menu-cta{background:#c9a86a;color:#123524;font-weight:800;text-align:center;margin-top:6px}
-      @media (max-width:640px){.menu-secciones{top:10px;right:10px}.menu-boton{padding:10px 14px}}
+      .menu-panel{position:absolute;top:calc(100% + 14px);right:0;width:min(86vw,340px);max-height:calc(100dvh - 96px);overflow:auto;background:rgba(13,38,26,.98);border:1px solid rgba(201,168,106,.75);border-radius:20px;padding:14px;box-shadow:0 24px 54px rgba(0,0,0,.42);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.985);transform-origin:top right;transition:opacity .22s ease,transform .22s ease,visibility .22s}
+      .menu-secciones.abierto .menu-panel{opacity:1;visibility:visible;transform:none}
+      .menu-grupo{margin:4px 0 10px}
+      .menu-grupo:last-of-type{margin-bottom:4px}
+      .menu-grupo-titulo{font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;color:#c9a86a;padding:8px 12px 5px}
+      .menu-panel a{display:flex;align-items:center;gap:11px;color:#f5efe0;text-decoration:none;padding:12px;border-radius:13px;font-size:15.5px;line-height:1.25;min-height:44px}
+      .menu-panel a .icono{flex:0 0 auto;width:22px;text-align:center;color:#c9a86a;font-size:14px}
+      .menu-panel a:active,.menu-panel a:hover{background:rgba(201,168,106,.16);color:#fff}
+      .menu-panel a.actual{background:rgba(201,168,106,.22);color:#fff;box-shadow:inset 3px 0 0 #c9a86a}
+      .menu-panel .menu-cta{display:block;background:#c9a86a;color:#123524;font-weight:800;text-align:center;margin-top:12px;padding:15px}
+      .menu-panel .menu-cta:active,.menu-panel .menu-cta:hover{background:#dcbd82;color:#123524}
+      .menu-volver{display:block;text-align:center;color:#d8cba8;font-size:13.5px;padding:11px 6px 4px}
+      .menu-fondo{position:fixed;inset:0;z-index:9998;background:rgba(8,24,16,.45);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+      .menu-fondo.visible{opacity:1;visibility:visible}
+      @media (max-width:640px){
+        .barra-superior{padding:9px 12px}
+        .barra-nombre strong{font-size:14.5px}
+        .barra-nombre span{display:none}
+        .barra-escudo{width:34px;height:34px;font-size:13px}
+        .barra-cta{padding:10px 13px;font-size:13.5px}
+        .menu-boton{padding:10px 13px}
+      }
+      @media (max-width:380px){.barra-cta{display:none}}
+      @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.menu-panel,.menu-fondo{transition:none}}
     </style>
-    <nav class="menu-secciones" id="menuSecciones" aria-label="Secciones de la página">
-      <button class="menu-boton" id="menuBoton" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="Abrir menú de secciones">
-        <span class="rayas" aria-hidden="true"><span></span><span></span><span></span></span> Menú
-      </button>
-      <div class="menu-panel" id="menuPanel">
-        <a href="#inicio">Inicio</a>
-        <a href="#videos">Mira cómo va a vivir tu caballo</a>
-        <a href="#mas-info">Más info · Qué incluye el pupilaje</a>
-        <a href="#proceso">El proceso, en 3 pasos</a>
-        <a href="#pupilaje">Qué incluye la plaza de tu caballo</a>
-        <a href="#rutina">La rutina de los caballos</a>
-        <a href="#clases">Clases · Salto, doma y conexión</a>
-        <a href="#filosofia">Conóceme · Mi filosofía</a>
-        <a href="#extras">Servicios extra</a>
-        <a href="#normas">Normas del lugar</a>
-        <a href="#preguntas">Preguntas frecuentes</a>
-        <a class="menu-cta" href="#formulario">Solicitar plaza</a>
+    <div class="menu-fondo" id="menuFondo" aria-hidden="true"></div>
+    <header class="barra-superior">
+      <a class="barra-marca" href="#inicio" aria-label="CH Paraíso del Pinar, ir al inicio">
+        <span class="barra-escudo" aria-hidden="true">PP</span>
+        <span class="barra-nombre"><strong>CH Paraíso del Pinar</strong><span>El Sauzal · Tenerife</span></span>
+      </a>
+      <div class="barra-acciones">
+        <a class="barra-cta" href="#formulario">Solicitar plaza</a>
+        <nav class="menu-secciones" id="menuSecciones" aria-label="Secciones de la página">
+          <button class="menu-boton" id="menuBoton" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="Abrir menú de secciones">
+            <span class="rayas" aria-hidden="true"><span></span><span></span><span></span></span> Menú
+          </button>
+          <div class="menu-panel" id="menuPanel" role="menu">
+            <div class="menu-grupo">
+              <div class="menu-grupo-titulo">Descubre</div>
+              <a href="#inicio"><span class="icono" aria-hidden="true">◆</span>Inicio</a>
+              <a href="#videos"><span class="icono" aria-hidden="true">▶</span>Mira cómo va a vivir tu caballo</a>
+              <a href="#mas-info"><span class="icono" aria-hidden="true">✦</span>Más info · Qué incluye el pupilaje</a>
+            </div>
+            <div class="menu-grupo">
+              <div class="menu-grupo-titulo">Tu caballo</div>
+              <a href="#proceso"><span class="icono" aria-hidden="true">1·2·3</span>El proceso, en 3 pasos</a>
+              <a href="#pupilaje"><span class="icono" aria-hidden="true">❧</span>Qué incluye la plaza de tu caballo</a>
+              <a href="#rutina"><span class="icono" aria-hidden="true">◐</span>La rutina de los caballos</a>
+              <a href="#clases"><span class="icono" aria-hidden="true">♞</span>Clases · Salto, doma y conexión</a>
+            </div>
+            <div class="menu-grupo">
+              <div class="menu-grupo-titulo">Conóceme</div>
+              <a href="#filosofia"><span class="icono" aria-hidden="true">♡</span>Conóceme · Mi filosofía</a>
+              <a href="#extras"><span class="icono" aria-hidden="true">✚</span>Servicios extra</a>
+              <a href="#normas"><span class="icono" aria-hidden="true">§</span>Normas del lugar</a>
+              <a href="#preguntas"><span class="icono" aria-hidden="true">?</span>Preguntas frecuentes</a>
+            </div>
+            <a class="menu-cta" href="#formulario">Solicitar plaza</a>
+            <a class="menu-volver" href="#inicio">↑ Volver arriba</a>
+          </div>
+        </nav>
       </div>
-    </nav>
+    </header>
     <script>
       (function(){
         var nav=document.getElementById('menuSecciones');
         var btn=document.getElementById('menuBoton');
         var panel=document.getElementById('menuPanel');
-        function cerrar(){nav.classList.remove('abierto');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label','Abrir menú de secciones');}
+        var fondo=document.getElementById('menuFondo');
+        function cerrar(){nav.classList.remove('abierto');fondo.classList.remove('visible');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label','Abrir menú de secciones');}
         btn.addEventListener('click',function(e){
           e.stopPropagation();
           var abierto=nav.classList.toggle('abierto');
+          fondo.classList.toggle('visible',abierto);
           btn.setAttribute('aria-expanded',abierto?'true':'false');
           btn.setAttribute('aria-label',abierto?'Cerrar menú de secciones':'Abrir menú de secciones');
         });
         panel.addEventListener('click',function(e){ if(e.target.closest('a')) cerrar(); });
-        document.addEventListener('click',function(e){ if(!nav.contains(e.target)) cerrar(); });
+        fondo.addEventListener('click',cerrar);
         document.addEventListener('keydown',function(e){ if(e.key==='Escape') cerrar(); });
+        /* Sección actual destacada en el menú */
+        var enlaces={};
+        panel.querySelectorAll('a[href^="#"]').forEach(function(a){ enlaces[a.getAttribute('href').slice(1)]=a; });
+        if('IntersectionObserver' in window){
+          var obs=new IntersectionObserver(function(entradas){
+            entradas.forEach(function(en){
+              if(en.isIntersecting){
+                Object.values(enlaces).forEach(function(a){a.classList.remove('actual');});
+                if(enlaces[en.target.id]) enlaces[en.target.id].classList.add('actual');
+              }
+            });
+          },{rootMargin:'-30% 0px -60% 0px'});
+          Object.keys(enlaces).forEach(function(id){ var el=document.getElementById(id); if(el) obs.observe(el); });
+        }
       })();
     </script>
   </body>
