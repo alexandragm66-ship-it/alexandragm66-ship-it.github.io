@@ -16,6 +16,13 @@ h2{font-family:"Cormorant Garamond",serif;font-size:30px;margin:0 0 12px;color:#
 button{width:100%;border:0;border-radius:999px;padding:15px;background:#173626;color:#f3d98b;font-weight:600;font-size:15px}
 select,textarea{width:100%;padding:13px;border-radius:14px;border:1px solid #d8cba9;margin:7px 0 12px;font:inherit;background:#fff}
 .small{font-size:12px;color:#728174;text-align:center;line-height:1.5}
+.checks{display:grid;gap:10px;margin:14px 0}.check{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e7ddc8;border-radius:18px;padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.check input{appearance:none;width:34px;height:34px;flex:0 0 34px;border:2px solid #c9a84c;border-radius:10px;background:#fff;display:grid;place-items:center;cursor:pointer;margin:0}
+.check input:checked{background:linear-gradient(135deg,#d8b96a,#b8933f);border-color:#b8933f}
+.check input:checked::after{content:"✓";color:#10281d;font-size:22px;font-weight:700;line-height:1}
+.check span{font-weight:600;color:#21352a}.check small{display:block;font-weight:400;color:#728174;margin-top:2px}
+.progress{height:10px;background:#e9e0c9;border-radius:999px;overflow:hidden;margin:10px 0 4px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a84c,#d8b96a);transition:width .3s}
+.saved{display:none;text-align:center;color:#173626;font-weight:600;margin-top:12px}
 @media(max-width:560px){h1{font-size:44px}.grid{grid-template-columns:1fr 1fr}.card{padding:17px}}
 </style></head><body><main class="wrap">
 <div class="brand">CH Paraíso del Pinar</div><h1>Diario de Curioso</h1><div class="sub">Su día a día, cuidado y contado con cariño · Vista del propietario</div>
@@ -38,10 +45,27 @@ select,textarea{width:100%;padding:13px;border-radius:14px;border:1px solid #d8c
 <div class="day"><div class="date">Anteayer</div><div class="chips"><span class="chip">✓ Comió bien</span><span class="chip">✓ Tranquilo</span><span class="chip">Sin incidencias</span></div><p class="note">Descanso, forraje y paseo tranquilo por la finca.</p></div>
 </section>
 
-<section class="card"><h2>Apuntar el día</h2><p class="note">Solo para Alexandra. En la versión real, cada propietario verá únicamente el diario de su caballo.</p>
-<label>Comida<select><option>Comió bien</option><option>Dejó algo</option><option>No quiso comer</option></select></label>
-<label>Estado<select><option>Tranquilo</option><option>Activo</option><option>Raro, vigilar</option></select></label>
-<label>Nota del día<textarea rows="3" placeholder="Incidencias, foto, veterinario, herrador…"></textarea></label>
-<button>Guardar en el diario</button></section>
+<section class="card"><h2>Apuntar el día</h2><p class="note">Solo para Alexandra. Marca cada check al hacerlo: rápido, desde el móvil y sin escribir de más.</p>
+<div class="progress"><i id="bar"></i></div><p class="small" id="count">0 de 8 hechos</p>
+<div class="checks" id="checks">
+<label class="check"><input type="checkbox"><span>Desayuno<small>Comió bien su ración de la mañana</small></span></label>
+<label class="check"><input type="checkbox"><span>Cena<small>Comió bien su ración de la tarde</small></span></label>
+<label class="check"><input type="checkbox"><span>Agua<small>Bebedero limpio y con agua</small></span></label>
+<label class="check"><input type="checkbox"><span>Limpieza<small>Paddock limpio</small></span></label>
+<label class="check"><input type="checkbox"><span>Estado<small>Tranquilo y como siempre</small></span></label>
+<label class="check"><input type="checkbox"><span>Sin incidencias<small>Nada raro hoy</small></span></label>
+<label class="check"><input type="checkbox"><span>Foto del día<small>Foto o vídeo para el propietario</small></span></label>
+<label class="check"><input type="checkbox"><span>Nota<small>Nota breve del día escrita abajo</small></span></label>
+</div>
+<label>Nota del día<textarea id="nota" rows="3" placeholder="Incidencias, veterinario, herrador, algo a saber…"></textarea></label>
+<button id="save">Guardar en el diario</button><p class="saved" id="saved">✓ Guardado en el diario de Curioso</p></section>
+<script>
+const boxes=[...document.querySelectorAll('#checks input')],bar=document.getElementById('bar'),count=document.getElementById('count');
+function upd(){const n=boxes.filter(b=>b.checked).length;bar.style.width=(n/boxes.length*100)+'%';count.textContent=n+' de '+boxes.length+' hechos';localStorage.setItem('diario-curioso-checks',JSON.stringify(boxes.map(b=>b.checked)))}
+try{JSON.parse(localStorage.getItem('diario-curioso-checks')||'[]').forEach((v,i)=>{if(boxes[i])boxes[i].checked=!!v})}catch(e){}
+boxes.forEach(b=>b.addEventListener('change',upd));upd();
+document.getElementById('save').onclick=()=>{localStorage.setItem('diario-curioso-nota',document.getElementById('nota').value);document.getElementById('saved').style.display='block'};
+document.getElementById('nota').value=localStorage.getItem('diario-curioso-nota')||'';
+</script>
 <p class="small">Prueba visual · Datos de ejemplo · CH Paraíso del Pinar, El Sauzal, Tenerife</p>
 </main></body></html>
