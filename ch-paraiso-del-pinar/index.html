@@ -987,7 +987,7 @@
           <div class="faq-list">
             <details class="faq">
               <summary>¿Cuánto cuesta tener la tranquilidad de que tu caballo está en buenas manos?</summary>
-              <div class="faq-body"><p>Cada caballo es distinto. Envía la solicitud y te respondo personalmente por WhatsApp con el precio y la disponibilidad.</p></div>
+              <div class="faq-body"><p>Cada caballo es distinto. Completa la solicitud y, antes de confirmar por WhatsApp, verás el precio con todo lo que incluye. Solo si resuena contigo, me llegará tu solicitud.</p></div>
             </details>
             <details class="faq">
               <summary>¿Tienes plazas de pupilaje disponibles?</summary>
@@ -1842,7 +1842,7 @@
           return "PDP-" + out;
         }
         var COMPROMISO_TEXT = "Me comprometo a respetar las indicaciones del equipo y a pedir permiso antes de acceder a las zonas de caballos o interactuar con ellos.";
-        function buildWhatsAppMessage() {
+        function buildWhatsAppMessage(priceLine) {
           var lines = [];
           lines.push("Hola, Alexandra. Te envío mi solicitud de CH Paraíso del Pinar.");
           lines.push("");
@@ -1857,10 +1857,11 @@
           lines.push("");
           lines.push("— Compromiso —");
           lines.push("Compromiso aceptado: " + COMPROMISO_TEXT);
+          if (priceLine) { lines.push(""); lines.push(priceLine); }
           return lines.join("\n");
         }
-        function buildWhatsAppUrl() {
-          return "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(buildWhatsAppMessage());
+        function buildWhatsAppUrl(priceLine) {
+          return "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(buildWhatsAppMessage(priceLine));
         }
         form.addEventListener("submit", function (e) {
           e.preventDefault();
@@ -1879,14 +1880,25 @@
             return;
           }
           if (!reference) reference = makeReference();
-          var waUrl = buildWhatsAppUrl();
           sendBtn.disabled = true;
+          if (getReason() === "pupilaje") {
+            /* Filtro de precio: la tarjeta se ve antes de abrir
+               WhatsApp, para que solo llegue la solicitud de quien
+               resuene con el precio. En el móvil, si WhatsApp se
+               abriera primero, la tarjeta quedaría detrás y casi
+               nadie volvería a verla. */
+            sendBtn.textContent = "Viendo el precio…";
+            showSuccess(null);
+            return;
+          }
+          var waUrl = buildWhatsAppUrl();
           sendBtn.textContent = "Abriendo WhatsApp…";
           window.open(waUrl, "_blank", "noopener");
           showSuccess(waUrl);
         });
         el("compromiso").addEventListener("change", function () { setError("compromiso", false); });
         function showPriceCard() {
+          if (getReason() !== "pupilaje") return;
           var slot = el("priceCardSlot");
           if (!slot || slot.dataset.done) return;
           slot.dataset.done = "1";
@@ -1899,9 +1911,7 @@
             "Cuidado personal de Alexandra cada día",
             "Sendero privado al monte de Ravelo"
           ];
-          var msg = "Hola Alexandra, soy quien acaba de enviar la solicitud " + reference +
-            ". He visto la pensión completa de " + amount + " €/mes y este precio resuena conmigo. " +
-            "Quiero que me contactes para seguir hablando.";
+          var priceLine = "He visto la pensión completa de " + amount + " €/mes y este precio resuena conmigo. Quiero que me contactes para seguir hablando.";
           var card = document.createElement("div");
           card.className = "price-card";
           var eyebrow = document.createElement("p");
@@ -1921,7 +1931,7 @@
           });
           var cta = document.createElement("a");
           cta.className = "btn btn-gold";
-          cta.href = "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(msg);
+          cta.href = buildWhatsAppUrl(priceLine);
           cta.target = "_blank";
           cta.rel = "noopener noreferrer";
           cta.textContent = "Este precio resuena conmigo, quiero que me contactes";
@@ -1932,7 +1942,7 @@
           slot.appendChild(card);
           var note = document.createElement("p");
           note.className = "price-note";
-          note.textContent = "Si este precio resuena contigo, pulsa el botón y me pongo en contacto contigo personalmente.";
+          note.textContent = "Si este precio resuena contigo, pulsa el botón: se abrirá WhatsApp con tu solicitud completa y tu confirmación, y solo tendrás que pulsar «Enviar» allí. Si no resuena, no me llegará nada.";
           slot.appendChild(note);
         }
         function showSuccess(waUrl) {
@@ -1943,6 +1953,14 @@
           el("successRef").textContent = "Tu referencia: " + reference;
           /* Si WhatsApp no se abrió (bloqueo de ventanas), este botón lleva la misma solicitud completa */
           el("whatsBtn").href = waUrl || buildWhatsAppUrl();
+          if (getReason() === "pupilaje") {
+            var h = panel.querySelector("h2");
+            var intro = panel.querySelector("p");
+            if (h) h.textContent = "Antes de enviarla, mira el precio";
+            if (intro) intro.textContent = "Tu solicitud aún no me ha llegado. Mira la pensión completa con todo lo que incluye y, solo si el precio resuena contigo, confírmalo en la tarjeta: entonces se abrirá WhatsApp con tu solicitud completa para que la envíes.";
+            var generic = el("whatsBtn");
+            if (generic && generic.parentElement) generic.parentElement.style.display = "none";
+          }
           showPriceCard();
           document.getElementById("formulario").scrollIntoView({ behavior: "smooth", block: "start" });
         }
