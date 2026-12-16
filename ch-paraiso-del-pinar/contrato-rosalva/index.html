@@ -8,38 +8,56 @@
 <title>Contrato de paddock · CH Paraíso del Pinar</title>
 <meta name="description" content="Contrato privado de uso de paddock con autocuidado en CH Paraíso del Pinar, El Sauzal, Tenerife.">
 <style>
-:root{--verde:#123524;--verde2:#1d4a32;--dorado:#c9a86a;--arena:#f3ead8;--crema:#fbf7ee;--texto:#26332b}
+:root{--verde:#0e2e1f;--verde2:#1d4a32;--verde3:#2e6b4a;--dorado:#c9a86a;--dorado2:#e6cf9a;--arena:#f3ead8;--crema:#fbf7ee;--texto:#26332b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--crema);color:var(--texto);font-size:17px;line-height:1.65}
-header{background:linear-gradient(160deg,var(--verde),var(--verde2));color:#f5efe0;text-align:center;padding:44px 20px 36px;border-bottom:3px solid var(--dorado)}
-header .marca{letter-spacing:3px;font-size:12px;color:var(--dorado);text-transform:uppercase}
-header h1{font-size:30px;line-height:1.25;margin:12px 0 8px;font-weight:normal}
-header p{margin:0;color:#e6dcc3;font-size:16px}
-main{max-width:760px;margin:0 auto;padding:22px 18px 60px}
-.resumen{background:#fff;border:1px solid #e3d5b8;border-radius:18px;padding:20px 22px;margin:-6px 0 22px;box-shadow:0 10px 30px rgba(18,53,36,.08)}
-.resumen .precio{text-align:center;font-size:36px;color:var(--verde)}
-.resumen .precio small{font-size:17px;color:#7a6a45}
-.resumen ul{margin:12px 0 0;padding-left:20px}
-section{background:#fff;border:1px solid #eadfc8;border-radius:16px;padding:20px 22px;margin:0 0 14px}
-h2{color:var(--verde);font-size:21px;margin:0 0 10px;font-weight:normal;border-bottom:1px solid #eadfc8;padding-bottom:8px}
-p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:20px}li{margin-bottom:7px}
-form{background:linear-gradient(160deg,var(--verde),var(--verde2));color:#f5efe0;border:1px solid var(--dorado);border-radius:20px;padding:24px 22px;margin-top:26px}
-form h2{color:#fff;border-bottom-color:rgba(201,168,106,.5)}
-label{display:block;margin:14px 0 6px;font-size:15px;color:#e6dcc3}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(201,168,106,.65);background:#fffdf7;color:var(--texto);font-size:17px;font-family:inherit}
-.acepto{display:flex;gap:12px;align-items:flex-start;margin:20px 0;font-size:16px;color:#fff}
-.acepto input{width:24px;height:24px;flex:0 0 auto;margin-top:2px;accent-color:var(--dorado)}
-button{width:100%;padding:17px;border:0;border-radius:999px;background:linear-gradient(180deg,#ddc08a,var(--dorado));color:var(--verde);font-size:18px;font-weight:bold;font-family:inherit;cursor:pointer}
-button:disabled{opacity:.55}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;background:linear-gradient(180deg,var(--arena) 0,var(--crema) 340px,#f7f0df 100%);color:var(--texto);font-size:17px;line-height:1.65}
+header{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 50% -20%,#356b4c 0,var(--verde2) 42%,var(--verde) 100%);color:#f5efe0;text-align:center;padding:52px 20px 74px}
+header:before{content:"";position:absolute;inset:14px;border:1px solid rgba(201,168,106,.55);border-radius:22px;pointer-events:none}
+header:after{content:"";position:absolute;left:50%;bottom:26px;width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--dorado),transparent);transform:translateX(-50%)}
+.escudo{width:64px;height:64px;margin:0 auto 16px;border:1px solid var(--dorado);border-radius:50%;display:grid;place-items:center;font-size:22px;letter-spacing:2px;color:var(--dorado2);background:rgba(255,255,255,.06);box-shadow:0 0 0 6px rgba(201,168,106,.12)}
+header .marca{letter-spacing:3.5px;font-size:12px;color:var(--dorado2);text-transform:uppercase}
+header h1{font-size:clamp(28px,7vw,40px);line-height:1.2;margin:14px auto 10px;max-width:620px;font-weight:normal}
+header h1 em{color:var(--dorado2)}
+header p{margin:0;color:#e6dcc3;font-size:17px;font-style:italic}
+main{max-width:780px;margin:0 auto;padding:0 16px 64px}
+.resumen{position:relative;margin:-42px 0 26px;background:linear-gradient(160deg,#fffdf7,var(--arena));border:1px solid var(--dorado);border-radius:24px;padding:26px 20px 20px;box-shadow:0 22px 45px rgba(14,46,31,.22);text-align:center}
+.resumen .etiqueta{letter-spacing:3px;font-size:11px;text-transform:uppercase;color:#8a713f}
+.resumen .precio{font-size:52px;line-height:1.05;color:var(--verde);margin:8px 0 2px}
+.resumen .precio small{font-size:18px;color:#7a6a45}
+.resumen .sinfianza{display:inline-block;background:var(--verde2);color:#f5efe0;border-radius:999px;padding:5px 16px;font-size:15px;margin:8px 0 18px}
+.claves{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.clave{background:#fff;border:1px solid #e3d5b8;border-radius:16px;padding:14px 14px 12px}
+.clave .icono{font-size:20px;color:var(--dorado);line-height:1}
+.clave b{display:block;color:var(--verde);font-size:16px;margin:6px 0 2px}
+.clave span{font-size:14.5px;line-height:1.45;color:#4c5a50;display:block}
+section{background:#fffdf8;border:1px solid #eadfc8;border-left:4px solid var(--dorado);border-radius:18px;padding:22px 22px 12px;margin:0 0 16px;box-shadow:0 8px 24px rgba(14,46,31,.07)}
+section:nth-of-type(even){background:linear-gradient(160deg,#fffdf8,#f6ecd7)}
+h2{color:var(--verde);font-size:22px;margin:0 0 12px;font-weight:normal;display:flex;align-items:center;gap:12px}
+h2 .num{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:linear-gradient(160deg,var(--verde2),var(--verde));color:var(--dorado2);display:grid;place-items:center;font-size:16px;border:1px solid var(--dorado)}
+p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:4px;list-style:none}
+li{margin-bottom:9px;padding-left:26px;position:relative}
+li:before{content:"✦";position:absolute;left:2px;color:var(--dorado);font-size:13px;top:3px}
+strong{color:var(--verde);background:linear-gradient(transparent 62%,rgba(230,207,154,.75) 62%);padding:0 2px}
+form{background:radial-gradient(120% 150% at 50% -20%,#356b4c,var(--verde2) 45%,var(--verde));color:#f5efe0;border:1px solid var(--dorado);border-radius:24px;padding:28px 22px;margin-top:30px;box-shadow:0 22px 45px rgba(14,46,31,.28)}
+form h2{color:#fff}form h2 .num{background:rgba(255,255,255,.08)}
+label{display:block;margin:16px 0 6px;font-size:15px;letter-spacing:.4px;color:var(--dorado2)}
+input{width:100%;padding:15px;border-radius:14px;border:1px solid rgba(201,168,106,.7);background:#fffdf7;color:var(--texto);font-size:17px;font-family:inherit}
+input:focus{outline:2px solid var(--dorado2);outline-offset:2px}
+.acepto{display:flex;gap:12px;align-items:flex-start;margin:22px 0;background:rgba(255,255,255,.07);border:1px solid rgba(201,168,106,.55);border-radius:16px;padding:16px;font-size:16px;color:#fff;letter-spacing:0}
+.acepto input{width:26px;height:26px;flex:0 0 auto;margin-top:1px;accent-color:var(--dorado)}
+button{width:100%;padding:18px;border:0;border-radius:999px;background:linear-gradient(180deg,#ecd9a8,var(--dorado));color:var(--verde);font-size:18px;font-weight:bold;font-family:inherit;cursor:pointer;box-shadow:0 12px 26px rgba(0,0,0,.28)}
 .aviso{font-size:14px;color:#e6dcc3;text-align:center;margin:14px 0 0}
 .error{display:none;background:#fff3f3;color:#8a2020;border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:15px}
-footer{text-align:center;color:#7a6a45;font-size:14px;padding:0 20px 40px}
+footer{background:var(--verde);color:#e6dcc3;text-align:center;font-size:15px;padding:30px 20px 42px;border-top:3px solid var(--dorado)}
+footer .nombre{font-size:22px;color:#fff;margin-bottom:4px}
+@media(max-width:520px){.claves{grid-template-columns:1fr 1fr;gap:10px}.clave{padding:12px}.resumen .precio{font-size:46px}section{padding:20px 18px 10px}}
 </style>
 </head>
 <body>
 <header>
+  <div class="escudo">PP</div>
   <div class="marca">CH Paraíso del Pinar · El Sauzal, Tenerife</div>
-  <h1>Contrato privado de uso de paddock y autocuidado</h1>
+  <h1>Contrato privado de uso de <em>paddock</em> y autocuidado</h1>
   <p>Para Rosalva y su yegua</p>
 </header>
 <main>
@@ -52,30 +70,30 @@ footer{text-align:center;color:#7a6a45;font-size:14px;padding:0 20px 40px}
     </ul>
   </div>
 
-  <section><h2>Partes</h2>
+  <section><h2><span class="num">✦</span>Partes</h2>
     <p><strong>Titular de las instalaciones:</strong> M. Alexandra Díaz, CH Paraíso del Pinar, El Sauzal, Tenerife.</p>
     <p><strong>Propietaria del caballo:</strong> Rosalva, cuyos datos completos se indican al final de esta página.</p>
   </section>
 
-  <section><h2>1. Objeto</h2>
+  <section><h2><span class="num">1</span>Objeto</h2>
     <p>Alexandra permite a Rosalva utilizar un paddock individual en CH Paraíso del Pinar, en El Sauzal, para alojar únicamente a su yegua, indicada al final de esta página.</p>
     <p>Este acuerdo es de <strong>paddock con autocuidado</strong>. No es pensión completa ni incluye alimentación, limpieza, manejo diario, entrenamiento, clases, herrado ni atención veterinaria por parte de Alexandra, salvo lo expresamente pactado por escrito.</p>
   </section>
 
-  <section><h2>2. Precio y forma de pago</h2>
+  <section><h2><span class="num">2</span>Precio y forma de pago</h2>
     <p>El precio es de <strong>200 € al mes, sin fianza</strong>.</p>
     <p>El primer mes se pagará antes de la entrada de la yegua. Los meses siguientes se pagarán por adelantado entre los días 1 y 5 de cada mes.</p>
     <p>Si el pago se retrasa más de cinco días, Alexandra podrá dar por terminado el acuerdo y pedir la retirada de la yegua en un plazo máximo de siete días, sin perjuicio de reclamar las cantidades pendientes y los daños que se hubieran producido.</p>
     <p>El precio se revisará a los tres meses desde la entrada. Cualquier cambio se comunicará con al menos 30 días de antelación.</p>
   </section>
 
-  <section><h2>3. Duración y salida</h2>
+  <section><h2><span class="num">3</span>Duración y salida</h2>
     <p>El acuerdo empieza en la fecha de entrada indicada al final y tendrá una duración inicial de tres meses, renovable por acuerdo de ambas partes.</p>
     <p>Cualquiera de las partes podrá terminarlo avisando a la otra con al menos 30 días de antelación, salvo incumplimiento grave, riesgo para personas o animales, impago o entrada fuera de las normas, casos en los que Alexandra podrá exigir la salida inmediata o en el plazo más breve posible.</p>
     <p>Al salir, Rosalva dejará el paddock limpio, retirará su material y responderá de los daños causados por ella, por las personas que la acompañen o por su yegua más allá del desgaste normal.</p>
   </section>
 
-  <section><h2>4. Obligaciones de Rosalva</h2>
+  <section><h2><span class="num">4</span>Obligaciones de Rosalva</h2>
     <ul>
       <li>Acudir <strong>como mínimo una vez al día</strong>, todos los días, dentro del horario de <strong>8:00 a 20:00</strong>, para atender a su yegua.</li>
       <li>Darle su comida y comprobar que tiene agua limpia y suficiente.</li>
@@ -91,47 +109,47 @@ footer{text-align:center;color:#7a6a45;font-size:14px;padding:0 20px 40px}
     </ul>
   </section>
 
-  <section><h2>5. Días en que Rosalva no pueda venir</h2>
+  <section><h2><span class="num">5</span>Días en que Rosalva no pueda venir</h2>
     <p>Si Rosalva no puede acudir un día y tampoco puede hacerlo una persona autorizada, deberá avisar a Alexandra con la mayor antelación posible y, como mínimo, la noche anterior.</p>
     <p>Solo si Alexandra acepta expresamente, podrá encargarse ese día de dar la comida preparada por Rosalva, comprobar el agua y hacer una limpieza básica. Ese cuidado se cobrará aparte a <strong>15 € por día</strong>.</p>
     <p>Si Rosalva no acude, no avisa y la yegua queda sin atender, Alexandra podrá intervenir lo imprescindible por bienestar animal y cobrar ese cuidado aparte. La repetición de esta situación será causa de terminación del acuerdo.</p>
   </section>
 
-  <section><h2>6. Salud y documentación de la yegua</h2>
+  <section><h2><span class="num">6</span>Salud y documentación de la yegua</h2>
     <p>Antes de la entrada, Rosalva entregará copia del pasaporte, microchip, vacunas y desparasitaciones al día, y comunicará cualquier enfermedad, lesión, vicio, alergia, medicación o comportamiento que pueda afectar a personas u otros caballos.</p>
     <p>Rosalva asumirá y pagará veterinario, herrador, dentista equino, transporte y cualquier tratamiento de su yegua. Mantendrá al día vacunas y desparasitación y avisará de inmediato si sospecha una enfermedad contagiosa.</p>
     <p>En una urgencia, si Rosalva no está localizable, Alexandra podrá llamar a un veterinario para evitar un sufrimiento grave o un riesgo mayor. Los gastos serán por cuenta de Rosalva.</p>
   </section>
 
-  <section><h2>7. Uso de las instalaciones</h2>
+  <section><h2><span class="num">7</span>Uso de las instalaciones</h2>
     <p>El precio incluye el paddock asignado y el acceso necesario para atender a la yegua.</p>
     <p><strong>Incluye uso de la pista y del sendero privado al monte</strong>, cuidando las instalaciones y el entorno y respetando los horarios y normas de la casa. No incluye clases, entrenamiento, ducha, guadarnés ni otras zonas o servicios, salvo autorización expresa de Alexandra y, en su caso, pago aparte.</p>
     <p>Rosalva no podrá modificar cercados, bebederos, comederos ni ninguna instalación sin autorización previa.</p>
   </section>
 
-  <section><h2>8. Responsabilidad</h2>
+  <section><h2><span class="num">8</span>Responsabilidad</h2>
     <p>Cada parte responderá de los daños causados por su propia negligencia o incumplimiento.</p>
     <p>Alexandra no responderá de enfermedades, lesiones, accidentes, robos o daños sufridos por la yegua, su material o Rosalva cuando no exista negligencia acreditada de Alexandra. Rosalva conoce que el trato con caballos conlleva riesgos y accede a las instalaciones bajo su responsabilidad.</p>
   </section>
 
-  <section><h2>9. Incumplimientos</h2>
+  <section><h2><span class="num">9</span>Incumplimientos</h2>
     <p>Serán causa de terminación, entre otras: impago, no atender a la yegua, no limpiar, entrar fuera de horario, traer personas o animales no autorizados, facilitar la dirección, incumplir las normas de convivencia, poner en riesgo a personas o caballos o dañar las instalaciones.</p>
   </section>
 
-  <section><h2>10. Comunicaciones</h2>
+  <section><h2><span class="num">10</span>Comunicaciones</h2>
     <p>Los avisos ordinarios podrán hacerse por WhatsApp a los números indicados. Los avisos de terminación, impago o salida deberán confirmarse también por correo electrónico o mensaje que deje constancia.</p>
   </section>
 
-  <section><h2>11. Protección de datos y confidencialidad</h2>
+  <section><h2><span class="num">11</span>Protección de datos y confidencialidad</h2>
     <p>Los datos personales se usarán solo para gestionar este acuerdo. Ninguna parte publicará datos personales, dirección exacta o imágenes de la otra sin autorización.</p>
   </section>
 
-  <section><h2>12. Acuerdo completo</h2>
+  <section><h2><span class="num">12</span>Acuerdo completo</h2>
     <p>Este documento recoge el acuerdo entre ambas partes. Cualquier cambio deberá constar por escrito y estar aceptado por las dos.</p>
   </section>
 
   <form id="aceptacion" novalidate>
-    <h2>Tus datos y aceptación</h2>
+    <h2><span class="num">✎</span>Tus datos y aceptación</h2>
     <label for="nombre">Nombre completo</label>
     <input id="nombre" name="nombre" autocomplete="name" required>
     <label for="dni">DNI</label>
@@ -148,7 +166,7 @@ footer{text-align:center;color:#7a6a45;font-size:14px;padding:0 20px 40px}
     <p class="aviso">Al pulsar se abrirá WhatsApp con tu aceptación preparada para Alexandra. No se guarda ningún dato en esta página.</p>
   </form>
 </main>
-<footer>CH Paraíso del Pinar · El Sauzal, Tenerife · Instagram @agdressage</footer>
+<footer><div class="nombre">CH Paraíso del Pinar</div>El Sauzal, Tenerife · Instagram @agdressage</footer>
 <script>
 document.getElementById('aceptacion').addEventListener('submit', function (e) {
   e.preventDefault();
