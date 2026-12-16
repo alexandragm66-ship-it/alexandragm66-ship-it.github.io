@@ -610,18 +610,22 @@
               <button type="button" class="btn btn-gold" data-goto-form="pupilaje">Quiero que mi caballo esté en un paddock al aire libre</button>
               <button type="button" class="btn-textlink" data-goto-form="">Otras solicitudes</button>
             </div>
-            <div class="hero-more">
-              <p>Pensión completa: forraje en red slow feed y pienso con biotina en dos tomas al día, con limpieza diaria. Tú vienes a verle y a pasar tiempo con él; de su cuidado diario me ocupo yo.</p>
-              <p>Cuéntame cómo es tu caballo: leo cada solicitud personalmente y te respondo en menos de 24 horas para acordar una visita.</p>
-              <p class="signature">Alexandra Díaz</p>
-              <p class="signature-role">Creadora y dueña de CH Paraíso del Pinar</p>
-              <p><a class="hero-ig" style="display:inline-flex" href="https://www.instagram.com/agdressage/" target="_blank" rel="noopener noreferrer">Instagram · @agdressage</a></p>
-            </div>
           </div>
         </div>
       </div>
       <button type="button" class="hero-pause" id="heroVideoToggle" aria-label="Pausar vídeo">❚❚</button>
     </header>
+
+    <!-- Párrafos tras el hero, sobre fondo sólido -->
+    <section class="hero-intro" aria-label="Pensión completa y contacto">
+      <div class="wrap">
+              <p>Pensión completa: forraje en red slow feed y pienso con biotina en dos tomas al día, con limpieza diaria. Tú vienes a verle y a pasar tiempo con él; de su cuidado diario me ocupo yo.</p>
+              <p>Cuéntame cómo es tu caballo: leo cada solicitud personalmente y te respondo en menos de 24 horas para acordar una visita.</p>
+              <p class="signature">Alexandra Díaz</p>
+              <p class="signature-role">Creadora y dueña de CH Paraíso del Pinar</p>
+              <p><a class="hero-ig" href="https://www.instagram.com/agdressage/" target="_blank" rel="noopener noreferrer">Instagram · @agdressage</a></p>
+      </div>
+    </section>
 
     <main>
       <!-- ============ VÍDEOS ============ -->
@@ -2249,6 +2253,29 @@
       @media (max-width:420px){
         .hero-top{top:calc(70px + env(safe-area-inset-top,0px))}
         .brand-name{font-size:.95rem}.brand-sub{letter-spacing:.12em}
+      }
+    </style>
+
+    <style>
+      /* Hero coherente 2026-12-16: titular libre de píldoras y
+         párrafos sobre fondo sólido tras el hero */
+      html,body{overflow-x:clip}
+      .hero-intro{background:var(--bg-soft);color:var(--ink);padding:48px 0 54px;border-bottom:1px solid var(--line)}
+      .hero-intro .wrap{max-width:760px}
+      .hero-intro p{margin:0 0 16px;font-size:1.05rem;font-weight:400;line-height:1.65;color:var(--ink)}
+      .hero-intro .signature{color:var(--gold);margin:26px 0 4px;text-shadow:none}
+      .hero-intro .signature-role{color:var(--ink-soft);margin:0 0 22px}
+      .hero-intro .hero-ig{display:inline-flex;color:var(--green);border-color:var(--line-strong);background:transparent}
+      .hero-intro .hero-ig:hover{color:var(--gold);border-color:var(--gold)}
+      @media (max-width:640px){
+        .hero{min-height:100svh}
+        .hero .wrap{padding-top:156px}
+        .hero-grid{padding-bottom:48px}
+        .hero-intro{padding:40px 0 46px}
+      }
+      @media (max-width:420px){
+        .hero .wrap{padding-top:150px}
+        .wrap{padding-left:20px;padding-right:20px}
       }
     </style>
     <div class="menu-fondo" id="menuFondo" aria-hidden="true"></div>
