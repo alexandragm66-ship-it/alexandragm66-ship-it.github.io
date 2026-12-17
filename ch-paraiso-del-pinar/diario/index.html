@@ -213,9 +213,11 @@ window.sbCompareLoad=async function(horseId){
   const m=meta&&meta[k];
   if(m&&m.path){out[k]={path:String(m.path).replace(/^\/?diario-fotos\//,"").replace(/^\//,""),date:String(m.date||"").slice(0,10),uploaded_at:m.uploaded_at||null};continue;}
   // Sin meta: comprobar si existe el objeto fijo en el bucket.
-  try{const {data:list}=await SB.storage.from("diario-fotos").list(horseId,{search:"compare-"+k,limit:10});
-   const found=(list||[]).find(o=>o.name==="compare-"+k);
-   if(found){out[k]={path:paths[k],date:"",uploaded_at:found.updated_at||found.created_at||null};continue;}
+  try{const {data:list}=await SB.storage.from("diario-fotos").list(horseId,{search:"compare-"+k,limit:100});
+   const cands=(list||[]).filter(o=>o.name==="compare-"+k||o.name.startsWith("compare-"+k+"-"));
+   cands.sort((a,b)=>String(b.updated_at||b.created_at||"").localeCompare(String(a.updated_at||a.created_at||"")));
+   const found=cands[0];
+   if(found){out[k]={path:horseId+"/"+found.name,date:"",uploaded_at:found.updated_at||found.created_at||null};continue;}
   }catch(e){}
   if(legacy===null){try{legacy=await sbCompareLegacyLoad(horseId)}catch(e){legacy={}}}
   if(legacy[k]) out[k]=legacy[k];
