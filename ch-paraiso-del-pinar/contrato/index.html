@@ -69,6 +69,12 @@ footer{background:var(--verde);color:#e6dcc3;text-align:center;font-size:15px;pa
 footer .nombre{font-size:22px;color:#fff;margin-bottom:4px}
 .oculto{display:none!important}
 @media(max-width:560px){.opciones{grid-template-columns:1fr}.claves{grid-template-columns:1fr 1fr;gap:10px}.clave{padding:12px}.resumen .precio{font-size:46px}section{padding:20px 18px 10px}}
+
+.firma-box{border:2px dashed #c9a45c;border-radius:16px;background:#fffdf7;padding:10px}
+#firmaCanvas{width:100%;height:180px;touch-action:none;background:#fff;border-radius:10px}
+.btn-sec{background:#fff!important;color:#173d2c!important;border:2px solid #c9a45c!important;margin-top:10px}
+.login-box{background:#f3ead8;border:1px solid #d8c49a;border-radius:16px;padding:16px;margin:16px 0}
+.ok-box{display:none;background:#e7f4ea;border:1px solid #7fb98e;border-radius:16px;padding:16px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -214,11 +220,11 @@ footer .nombre{font-size:22px;color:#fff;margin-bottom:4px}
 
   <section><h2><span class="num">10</span>Comunicaciones y datos</h2>
     <p>Los avisos ordinarios podrán hacerse por WhatsApp a los números indicados. Los avisos de terminación, impago o salida deberán confirmarse también por un medio que deje constancia.</p>
-    <p>Los datos personales se usarán solo para gestionar este acuerdo. Ninguna parte publicará datos personales, dirección exacta o imágenes de la otra sin autorización. Esta página no guarda ningún dato: la aceptación se envía por WhatsApp a Alexandra.</p>
+    <p>Los datos personales se usarán solo para gestionar este acuerdo. Ninguna parte publicará datos personales, dirección exacta o imágenes de la otra sin autorización. Si firmas desde tu acceso de cliente, el PDF firmado se guarda en el espacio privado de tu caballo en la app Paraíso del Pinar, visible solo para ti y para Alexandra. Si envías la aceptación por WhatsApp sin firmar en la página, no se guarda ningún dato aquí.</p>
   </section>
 
   <section><h2><span class="num">11</span>Acuerdo completo</h2>
-    <p>Este documento recoge el acuerdo entre ambas partes para la opción elegida. Cualquier cambio deberá constar por escrito y estar aceptado por las dos. La aceptación enviada por WhatsApp desde esta página, con los datos del cliente, tendrá valor de aceptación expresa del contrato, sin perjuicio de su firma en papel si Alexandra lo requiere.</p>
+    <p>Este documento recoge el acuerdo entre ambas partes para la opción elegida. Cualquier cambio deberá constar por escrito y estar aceptado por las dos. La firma electrónica manuscrita en esta página, con los datos del cliente, la fecha y la hora, tendrá valor de aceptación expresa del contrato. El PDF resultante quedará guardado en el apartado «Contrato y contactos» de la app del cliente.</p>
   </section>
 
   <form id="aceptacion" novalidate>
@@ -235,10 +241,31 @@ footer .nombre{font-size:22px;color:#fff;margin-bottom:4px}
     <input id="fecha" name="fecha" type="date" required>
     <label for="autorizadas">Personas autorizadas (nombre y parentesco, si las hay)</label>
     <textarea id="autorizadas" name="autorizadas" placeholder="Ej.: María Pérez, mi madre"></textarea>
+    
+    <div class="login-box" id="loginBox">
+      <b>Tu acceso de cliente</b>
+      <p id="loginEstado">Si Alexandra ya te creó acceso a la app, entra aquí con el mismo correo y contraseña: al firmar, tu contrato aparecerá solo en tu app, en «Contrato y contactos».</p>
+      <div id="loginCampos">
+        <label for="loginEmail">Correo de la app</label>
+        <input id="loginEmail" type="email" autocomplete="username">
+        <label for="loginPass">Contraseña de la app</label>
+        <input id="loginPass" type="password" autocomplete="current-password">
+        <button type="button" id="btnLogin">Entrar con mi acceso</button>
+      </div>
+      <div id="caballoAppBox" style="display:none">
+        <label for="caballoApp">Tu caballo en la app</label>
+        <select id="caballoApp"></select>
+      </div>
+    </div>
+    <label>Tu firma (dibuja con el dedo o el ratón)</label>
+    <div class="firma-box"><canvas id="firmaCanvas" width="900" height="360"></canvas></div>
+    <button type="button" class="btn-sec" id="btnBorrarFirma">Borrar firma</button>
     <label class="acepto"><input id="acepto" type="checkbox" required><span>He leído y acepto el contrato en la opción elegida: <b id="acepto-opcion">pupilaje completo, 450 €/mes</b>, sin fianza, pago el día 1 por adelantado en efectivo.</span></label>
-    <button type="submit">Acepto y enviar por WhatsApp</button>
+    <button type="button" id="btnFirmar">Firmar y guardar en mi app</button>
+    <button type="submit" class="btn-sec">Acepto y enviar por WhatsApp</button>
+    <div class="ok-box" id="okBox"></div>
     <p class="error" id="error"></p>
-    <p class="aviso">Al pulsar se abrirá WhatsApp con tu aceptación preparada para Alexandra. No se guarda ningún dato en esta página.</p>
+    <p class="aviso">Al firmar con tu acceso, se genera un PDF profesional con tus datos y tu firma y queda guardado en «Contrato y contactos» de tu app. También puedes descargar tu copia. Por WhatsApp solo se envía la aceptación en texto.</p>
   </form>
 </main>
 <footer><div class="nombre">CH Paraíso del Pinar</div>El Sauzal, Tenerife · Instagram @agdressage</footer>
@@ -323,6 +350,123 @@ document.getElementById('aceptacion').addEventListener('submit', function (e) {
   ].join('\n');
   window.location.href = 'https://wa.me/34633879840?text=' + encodeURIComponent(mensaje);
 });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script>
+(function(){
+var SB=window.supabase.createClient("https://bgqxdiqjufkehjmfwais.supabase.co","sb_publishable_M2fyOKe-GTqWPHTmGpPxtQ_UXBVl2TF",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+var user=null,horses=[];
+function $(id){return document.getElementById(id)}
+function err(m){var e=$("error");e.textContent=m;e.style.display=m?"block":"none";if(m)e.scrollIntoView({behavior:"smooth",block:"center"})}
+// Firma
+var cv=$("firmaCanvas"),ctx=cv.getContext("2d"),drawing=false,hasSig=false,last=null;
+ctx.lineWidth=4;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#173d2c";
+function pos(ev){var r=cv.getBoundingClientRect();var t=ev.touches?ev.touches[0]:ev;return{x:(t.clientX-r.left)*cv.width/r.width,y:(t.clientY-r.top)*cv.height/r.height}}
+function start(ev){ev.preventDefault();drawing=true;last=pos(ev)}
+function move(ev){if(!drawing)return;ev.preventDefault();var p=pos(ev);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;hasSig=true}
+function end(){drawing=false}
+cv.addEventListener("mousedown",start);cv.addEventListener("mousemove",move);window.addEventListener("mouseup",end);
+cv.addEventListener("touchstart",start,{passive:false});cv.addEventListener("touchmove",move,{passive:false});cv.addEventListener("touchend",end);
+$("btnBorrarFirma").addEventListener("click",function(){ctx.clearRect(0,0,cv.width,cv.height);hasSig=false});
+async function refreshSession(){
+  var r=await SB.auth.getSession();user=r.data.session?r.data.session.user:null;
+  if(!user)return;
+  var q=await SB.from("horses").select("id,name,owner_id,archived_at,contract_path").is("archived_at",null).order("name");
+  horses=(q.data||[]).filter(function(h){return h.owner_id===user.id});
+  if(!horses.length){ // admin puede firmar/asignar a cualquier caballo
+    var pr=await SB.from("profiles").select("role,display_name").eq("id",user.id).single();
+    if(pr.data&&pr.data.role==="admin")horses=q.data||[];
+  }
+  $("loginCampos").style.display="none";
+  $("loginEstado").innerHTML="✓ Has entrado como <b>"+(user.email||"")+"</b>. Al firmar, el PDF quedará en «Contrato y contactos» de tu app.";
+  var sel=$("caballoApp");sel.innerHTML="";
+  horses.forEach(function(h){var o=document.createElement("option");o.value=h.id;o.textContent=h.name+(h.contract_path?" · ya tiene contrato (se sustituirá)":"");sel.appendChild(o)});
+  $("caballoAppBox").style.display=horses.length?"block":"none";
+  if(horses.length&&!$("caballo").value)$("caballo").value=horses[0].name;
+  sel.addEventListener("change",function(){var h=horses.find(function(x){return x.id===sel.value});if(h)$("caballo").value=h.name});
+  if(!horses.length)$("loginEstado").innerHTML+=" Aún no tienes caballo asignado en la app: pídeselo a Alexandra antes de firmar.";
+}
+$("btnLogin").addEventListener("click",async function(){
+  err("");var em=$("loginEmail").value.trim(),pw=$("loginPass").value;
+  if(!em||!pw){err("Pon tu correo y contraseña de la app.");return}
+  this.disabled=true;this.textContent="Entrando…";
+  var r=await SB.auth.signInWithPassword({email:em,password:pw});
+  this.disabled=false;this.textContent="Entrar con mi acceso";
+  if(r.error){err("No se pudo entrar: "+r.error.message);return}
+  refreshSession();
+});
+refreshSession();
+function datos(){
+  return{nombre:$("nombre").value.trim(),dni:$("dni").value.trim(),telefono:$("telefono").value.trim(),caballo:$("caballo").value.trim(),fecha:$("fecha").value,autorizadas:$("autorizadas").value.trim(),acepto:$("acepto").checked,opcion:opcionActual()};
+}
+function generarPDF(d){
+  var o=OPCIONES[d.opcion];
+  var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  var W=210,M=18,y=0,page=1;
+  function header(){doc.setFillColor(23,61,44);doc.rect(0,0,W,26,"F");doc.setTextColor(255,255,255);doc.setFont("times","bold");doc.setFontSize(16);doc.text("CH Paraíso del Pinar",M,12);doc.setFontSize(10);doc.setFont("helvetica","normal");doc.text("Contrato privado de pupilaje · El Sauzal, Tenerife",M,19);doc.setDrawColor(201,164,92);doc.setLineWidth(1);doc.line(0,26,W,26);y=36}
+  function footer(){doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text("CH Paraíso del Pinar · Contrato firmado electrónicamente · Página "+page,M,290)}
+  function need(h){if(y+h>278){footer();doc.addPage();page++;header()}}
+  function title(t){need(12);doc.setTextColor(23,61,44);doc.setFont("times","bold");doc.setFontSize(13);doc.text(t,M,y);y+=7}
+  function para(t){doc.setTextColor(40,40,40);doc.setFont("helvetica","normal");doc.setFontSize(10.5);var lines=doc.splitTextToSize(t,W-2*M);lines.forEach(function(l){need(6);doc.text(l,M,y);y+=5.2});y+=2}
+  header();
+  title("Datos del acuerdo");
+  var fechaTxt=new Date(d.fecha+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+  para("Titular de las instalaciones: M. Alexandra Díaz, CH Paraíso del Pinar, El Sauzal, Tenerife.");
+  para("Cliente y propietario del caballo: "+d.nombre+" · DNI "+d.dni+" · Teléfono "+d.telefono+".");
+  para("Caballo: "+d.caballo+" · Fecha de entrada: "+fechaTxt+".");
+  para("Personas autorizadas: "+(d.autorizadas||"Ninguna por ahora")+".");
+  para("Opción elegida: "+o.nombre+", "+o.precio+"/mes, sin fianza. Pago el día 1 de cada mes, por adelantado y en efectivo.");
+  // Cláusulas visibles de la página (según opción)
+  document.querySelectorAll("main section").forEach(function(sec){
+    if(sec.classList.contains("oculto"))return;
+    var h=sec.querySelector("h2");if(h)title(h.textContent.replace(/\s+/g," ").trim());
+    sec.querySelectorAll("p,li").forEach(function(el){
+      var t=el.textContent.replace(/\s+/g," ").trim();if(t)para((el.tagName==="LI"?"• ":"")+t);
+    });
+  });
+  title("Aceptación y firma");
+  var ahora=new Date();
+  para(d.detalle);
+  para("Firmado electrónicamente por "+d.nombre+" el "+ahora.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})+" a las "+ahora.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+" (hora de Canarias), desde el enlace privado de contrato de CH Paraíso del Pinar.");
+  need(48);
+  doc.setDrawColor(201,164,92);doc.roundedRect(M,y,84,34,3,3);
+  doc.addImage(cv.toDataURL("image/png"),"PNG",M+3,y+2,78,28);
+  doc.setFontSize(9);doc.setTextColor(90,90,90);doc.text("Firma del cliente: "+d.nombre,M,y+39);
+  doc.text("Alexandra Díaz · CH Paraíso del Pinar",118,y+39);
+  footer();
+  return doc;
+}
+$("btnFirmar").addEventListener("click",async function(){
+  err("");var d=datos();
+  if(!d.nombre||!d.dni||!d.telefono||!d.caballo||!d.fecha||!d.acepto){err("Completa todos los campos obligatorios y marca «He leído y acepto el contrato».");return}
+  if(!hasSig){err("Dibuja tu firma en el recuadro antes de firmar.");cv.scrollIntoView({behavior:"smooth",block:"center"});return}
+  if(!user){err("Entra primero con tu acceso de cliente (arriba) para que el contrato aparezca en tu app. Si aún no tienes acceso, pídeselo a Alexandra o envía la aceptación por WhatsApp.");$("loginBox").scrollIntoView({behavior:"smooth",block:"center"});return}
+  var horseId=$("caballoApp").value;
+  if(!horseId){err("No tienes caballo asignado en la app todavía. Pídeselo a Alexandra antes de firmar.");return}
+  var btn=this;btn.disabled=true;btn.textContent="Generando y guardando tu contrato…";
+  try{
+    var doc=generarPDF(d);
+    var blob=doc.output("blob");
+    var fileName="contrato-"+d.caballo.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ -]/g,"").trim().replace(/\s+/g,"-")+".pdf";
+    var path=horseId+"/contract-"+Date.now()+".pdf";
+    var up=await SB.storage.from("diario-fotos").upload(path,blob,{upsert:false,cacheControl:"3600",contentType:"application/pdf"});
+    if(up.error)throw up.error;
+    var rpc=await SB.rpc("register_signed_contract",{p_horse_id:horseId,p_path:path,p_name:fileName});
+    if(rpc.error)throw new Error(rpc.error.message+" (Alexandra debe activar una vez la firma de contratos en la app)");
+    // Copia para el cliente
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileName;a.click();
+    var ok=$("okBox");ok.style.display="block";
+    ok.innerHTML="<b>✓ Contrato firmado y guardado.</b><br>Ya lo tienes en tu app, en el menú <b>«Contrato y contactos»</b>, para verlo y descargarlo cuando quieras. También se ha descargado tu copia en PDF.<br><br><a href='../diario/'><b>Abrir mi app →</b></a>";
+    ok.scrollIntoView({behavior:"smooth",block:"center"});
+    btn.textContent="✓ Contrato firmado y guardado en tu app";
+  }catch(e){
+    err("No se guardó el contrato: "+e.message);
+    btn.disabled=false;btn.textContent="Firmar y guardar en mi app";
+  }
+});
+})();
 </script>
 </body>
 </html>
