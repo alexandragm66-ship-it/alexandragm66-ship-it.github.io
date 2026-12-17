@@ -450,11 +450,23 @@ $("btnFirmar").addEventListener("click",async function(){
     var doc=generarPDF(d);
     var blob=doc.output("blob");
     var fileName="contrato-"+d.caballo.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ -]/g,"").trim().replace(/\s+/g,"-")+".pdf";
-    var path=horseId+"/contract-"+Date.now()+".pdf";
-    var up=await SB.storage.from("diario-fotos").upload(path,blob,{upsert:false,cacheControl:"3600",contentType:"application/pdf"});
-    if(up.error)throw up.error;
-    var rpc=await SB.rpc("register_signed_contract",{p_horse_id:horseId,p_path:path,p_name:fileName});
-    if(rpc.error)throw new Error(rpc.error.message+" (Alexandra debe activar una vez la firma de contratos en la app)");
+    // Vía principal: función segura save_signed_contract (no depende de
+    // normas de subida a Storage, que rechazaban al cliente con RLS).
+    var b64=await new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]||"")};r.onerror=rej;r.readAsDataURL(blob)});
+    var rpc=await SB.rpc("save_signed_contract",{p_horse_id:horseId,p_name:fileName,p_pdf_base64:b64});
+    if(rpc.error){
+      var msg=String(rpc.error.message||"");
+      if(/save_signed_contract|schema cache|Could not find/i.test(msg)){
+        // Aún sin activar el arreglo: vía antigua por Storage.
+        var path=horseId+"/contract-"+Date.now()+".pdf";
+        var up=await SB.storage.from("diario-fotos").upload(path,blob,{upsert:false,cacheControl:"3600",contentType:"application/pdf"});
+        if(up.error)throw new Error("Alexandra debe activar una vez el arreglo de firma de contratos en la app y podrás firmar aquí. Mientras, envía la aceptación por WhatsApp.");
+        var rpc2=await SB.rpc("register_signed_contract",{p_horse_id:horseId,p_path:path,p_name:fileName});
+        if(rpc2.error)throw new Error(rpc2.error.message);
+      }else{
+        throw new Error(msg);
+      }
+    }
     // Copia para el cliente
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileName;a.click();
     var ok=$("okBox");ok.style.display="block";
