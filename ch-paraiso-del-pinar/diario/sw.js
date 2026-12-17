@@ -4,7 +4,7 @@
    pasan directos, sin cachear: los datos siempre son los de la base de datos.
    Iconos PNG: se guardan decodificados desde su .b64 para que la pantalla de
    inicio tenga el logo aunque el servidor aún no sirva el PNG directo. */
-var CACHE="paraiso-del-pinar-v18-contrato-fotos-20261217";
+var CACHE="paraiso-del-pinar-v19-firma-fresca-20261217g";
 var CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 var ICONS=["./apple-touch-icon.png","./icon-192.png","./icon-512.png"];
 function iconResponse(path){
@@ -19,7 +19,7 @@ function iconResponse(path){
 }
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
-    return c.addAll(CORE).then(function(){
+    return Promise.all(CORE.map(function(u){return fetch(u,{cache:"no-store"}).then(function(r){if(r.ok)return c.put(u,r)}).catch(function(){})})).then(function(){
       return Promise.all(ICONS.map(function(p){
         return iconResponse(p).then(function(res){return c.put(p,res)}).catch(function(){});
       }));
@@ -52,7 +52,7 @@ self.addEventListener("fetch",function(e){
     return;
   }
   if(req.mode==="navigate"){
-    e.respondWith(fetch(req).then(function(res){
+    e.respondWith(fetch(req.url,{cache:"no-store"}).then(function(res){
       var copy=res.clone();
       caches.open(CACHE).then(function(c){c.put("./index.html",copy)});
       return res;
