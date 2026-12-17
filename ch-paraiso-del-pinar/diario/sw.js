@@ -2,7 +2,7 @@
    Red primero para la página (nunca servir una versión vieja si hay conexión);
    caché solo como reserva sin conexión. Supabase y cualquier origen externo
    pasan directos, sin cachear: los datos siempre son los de la base de datos. */
-var CACHE="panel-diario-v2";
+var CACHE="panel-diario-v3";
 var CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}));
