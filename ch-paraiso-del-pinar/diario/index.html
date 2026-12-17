@@ -188,13 +188,65 @@ body[data-view="reminders"],body[data-view="events"],body[data-view="install"]{p
 <script>
 window.localDate=function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 window.SB=supabase.createClient("https://bgqxdiqjufkehjmfwais.supabase.co","sb_publishable_M2fyOKe-GTqWPHTmGpPxtQ_UXBVl2TF");
-window.sbCompareLoad=async function(horseId){
- if(!horseId) return {};
+window.sbComparePaths=function(horseId){return{before:horseId+"/compare-before",after:horseId+"/compare-after",meta:horseId+"/compare-meta.json"}};
+window.sbCompareMetaLoad=async function(horseId){
+ try{const dl=await SB.storage.from("diario-fotos").download(sbComparePaths(horseId).meta);
+  if(dl.error||!dl.data) return null;
+  const txt=await dl.data.text(); const meta=JSON.parse(txt);
+  return (meta&&typeof meta==="object")?meta:null;
+ }catch(e){return null}
+};
+window.sbCompareLegacyLoad=async function(horseId){
  const {data,error}=await SB.from("daily_entries").select("checks,entry_date").eq("horse_id",horseId).order("entry_date",{ascending:false}).limit(365);
  if(error) throw error;
  const out={};
  for(const r of data||[]){const c=r.checks&&r.checks.compare; if(!c) continue; for(const k of ["before","after"]){const raw=c[k]; if(!raw) continue; const item=typeof raw==="string"?{path:raw}:Object.assign({},raw); item.path=String(item.path||item.photo_path||item.storage_path||"").replace(/^\/?diario-fotos\//,"").replace(/^\//,""); if(!item.path) continue; try{item.path=decodeURIComponent(item.path)}catch(e){} item.date=String(item.date||item.fecha||item.uploaded_at||r.entry_date||"").slice(0,10); item.uploaded_at=item.uploaded_at||r.entry_date||item.date; const stamp=String(item.uploaded_at||""); if(!out[k]||stamp>String(out[k].uploaded_at||"")) out[k]=item;}}
  return out;
+};
+window.sbCompareLoad=async function(horseId){
+ if(!horseId) return {};
+ // Fuente canónica: rutas fijas en el bucket (como la foto de perfil), imposibles de pisar al guardar el parte.
+ const paths=sbComparePaths(horseId), out={};
+ const meta=await sbCompareMetaLoad(horseId);
+ let legacy=null;
+ for(const k of ["before","after"]){
+  const m=meta&&meta[k];
+  if(m&&m.path){out[k]={path:String(m.path).replace(/^\/?diario-fotos\//,"").replace(/^\//,""),date:String(m.date||"").slice(0,10),uploaded_at:m.uploaded_at||null};continue;}
+  // Sin meta: comprobar si existe el objeto fijo en el bucket.
+  try{const {data:list}=await SB.storage.from("diario-fotos").list(horseId,{search:"compare-"+k,limit:10});
+   const found=(list||[]).find(o=>o.name==="compare-"+k);
+   if(found){out[k]={path:paths[k],date:"",uploaded_at:found.updated_at||found.created_at||null};continue;}
+  }catch(e){}
+  if(legacy===null){try{legacy=await sbCompareLegacyLoad(horseId)}catch(e){legacy={}}}
+  if(legacy[k]) out[k]=legacy[k];
+ }
+ // Fecha desde legado si la canónica no la trae.
+ if((out.before&&!out.before.date)||(out.after&&!out.after.date)){
+  if(legacy===null){try{legacy=await sbCompareLegacyLoad(horseId)}catch(e){legacy={}}}
+  for(const k of ["before","after"]) if(out[k]&&!out[k].date&&legacy[k]) out[k].date=legacy[k].date||"";
+ }
+ return out;
+};
+window.sbCompareMetaSave=async function(horseId,compare){
+ const blob=new Blob([JSON.stringify(compare)],{type:"application/json"});
+ const {error}=await SB.storage.from("diario-fotos").upload(sbComparePaths(horseId).meta,blob,{upsert:true,cacheControl:"0",contentType:"application/json"});
+ if(error) throw error;
+ const back=await sbCompareMetaLoad(horseId);
+ if(!back) throw new Error("La foto se subió pero no quedó registrada. Inténtalo otra vez.");
+ return back;
+};
+window.sbImageToJpeg=async function(file){
+ // Convierte HEIC/grandes a JPEG redimensionado para que se vea en todos los móviles.
+ try{
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const max=1600,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",0.85));
+  if(blob&&blob.size>0) return blob;
+ }catch(e){}
+ return file;
 };
 window.sbSave=async function(sel,hechos,estado,trabajo,nota,inc){
  const {data:{user}}=await SB.auth.getUser(); if(!user) throw new Error("Inicia sesión primero");
@@ -211,14 +263,15 @@ window.sbSave=async function(sel,hechos,estado,trabajo,nota,inc){
  const afterFile=document.getElementById("fotoDespues")?.files?.[0];
  const beforeDate=document.getElementById("fechaAntes")?.value||compare.before?.date||localDate();
  const afterDate=document.getElementById("fechaDespues")?.value||compare.after?.date||localDate();
- if(beforeFile){const path=horseId+"/compare-before-"+Date.now()+".jpg";const {error}=await SB.storage.from("diario-fotos").upload(path,beforeFile,{upsert:true,contentType:beforeFile.type||"image/jpeg"});if(error)throw error;compare.before={path,date:beforeDate,uploaded_at:new Date().toISOString()}}
+ if(beforeFile){const path=sbComparePaths(horseId).before;const blob=await sbImageToJpeg(beforeFile);const {error}=await SB.storage.from("diario-fotos").upload(path,blob,{upsert:true,cacheControl:"0",contentType:"image/jpeg"});if(error)throw error;compare.before={path,date:beforeDate,uploaded_at:new Date().toISOString()}}
  else if(compare.before&&document.getElementById("fechaAntes")?.value){compare.before=Object.assign({},compare.before,{date:beforeDate})}
- if(afterFile){const path=horseId+"/compare-after-"+Date.now()+".jpg";const {error}=await SB.storage.from("diario-fotos").upload(path,afterFile,{upsert:true,contentType:afterFile.type||"image/jpeg"});if(error)throw error;compare.after={path,date:afterDate,uploaded_at:new Date().toISOString()}}
+ if(afterFile){const path=sbComparePaths(horseId).after;const blob=await sbImageToJpeg(afterFile);const {error}=await SB.storage.from("diario-fotos").upload(path,blob,{upsert:true,cacheControl:"0",contentType:"image/jpeg"});if(error)throw error;compare.after={path,date:afterDate,uploaded_at:new Date().toISOString()}}
  else if(compare.after&&document.getElementById("fechaDespues")?.value){compare.after=Object.assign({},compare.after,{date:afterDate})}
  const checks=Object.assign({},cur?.checks||{},{hechos});
  if(compare.before||compare.after) checks.compare=compare;
  const {error}=await SB.from("daily_entries").upsert({horse_id:horseId,entry_date:localDate(),checks,status,work:trabajo||null,incidents:inc||null,note:nota||null,photo_path:photo_path||cur?.photo_path||null,created_by:user.id},{onConflict:"horse_id,entry_date"});
  if(error) throw error;
+ if(compare.before||compare.after) await sbCompareMetaSave(horseId,compare);
  const saved=await sbCompareLoad(horseId);
  if((compare.before&&saved.before?.path!==compare.before.path)||(compare.after&&saved.after?.path!==compare.after.path)) throw new Error("La foto comparativa no quedó guardada en Supabase. Inténtalo otra vez.");
  return saved;
@@ -226,19 +279,22 @@ window.sbSave=async function(sel,hechos,estado,trabajo,nota,inc){
 window.sbCompareSave=async function(sel,kind,file,date){
  const {data:{user}}=await SB.auth.getUser(); if(!user) throw new Error("Inicia sesión primero");
  const horseId=sel.dbId; if(!horseId) throw new Error("Elige un caballo");
- const ext=(file.type||"").includes("png")?".png":(file.type||"").includes("webp")?".webp":".jpg";
- const path=horseId+"/compare-"+kind+"-"+Date.now()+ext;
- const {error:ue}=await SB.storage.from("diario-fotos").upload(path,file,{upsert:false,cacheControl:"0",contentType:file.type||"image/jpeg"}); if(ue) throw ue;
+ const path=sbComparePaths(horseId)[kind];
+ const blob=await sbImageToJpeg(file);
+ const {error:ue}=await SB.storage.from("diario-fotos").upload(path,blob,{upsert:true,cacheControl:"0",contentType:"image/jpeg"}); if(ue) throw ue;
  const compare=await sbCompareLoad(horseId);
  compare[kind]={path,date:date||localDate(),uploaded_at:new Date().toISOString()};
- const {data:cur,error:ce}=await SB.from("daily_entries").select("checks,status,work,incidents,note,photo_path,created_by").eq("horse_id",horseId).eq("entry_date",localDate()).maybeSingle(); if(ce) throw ce;
- const checks=Object.assign({},cur?.checks||{},{compare});
- const {error}=await SB.from("daily_entries").upsert({horse_id:horseId,entry_date:localDate(),checks,status:cur?.status||null,work:cur?.work||null,incidents:cur?.incidents||null,note:cur?.note||null,photo_path:cur?.photo_path||null,created_by:cur?.created_by||user.id},{onConflict:"horse_id,entry_date"}); if(error) throw error;
+ await sbCompareMetaSave(horseId,compare);
+ // Copia legada en el parte de hoy (respaldo; ya no es la fuente principal).
+ try{const {data:cur}=await SB.from("daily_entries").select("checks,status,work,incidents,note,photo_path,created_by").eq("horse_id",horseId).eq("entry_date",localDate()).maybeSingle();
+  const checks=Object.assign({},cur?.checks||{},{compare});
+  await SB.from("daily_entries").upsert({horse_id:horseId,entry_date:localDate(),checks,status:cur?.status||null,work:cur?.work||null,incidents:cur?.incidents||null,note:cur?.note||null,photo_path:cur?.photo_path||null,created_by:cur?.created_by||user.id},{onConflict:"horse_id,entry_date"});
+ }catch(e){}
  const saved=await sbCompareLoad(horseId);
  if(saved[kind]?.path!==path) throw new Error("La foto no quedó guardada en Supabase. Inténtalo otra vez.");
  return saved;
 };
-window.sbCompareDateSave=async function(sel,kind,date){const {data:{user}}=await SB.auth.getUser();if(!user)throw new Error("Inicia sesión primero");const horseId=sel.dbId;if(!horseId)throw new Error("Elige un caballo");const compare=await sbCompareLoad(horseId);if(!compare[kind]||!compare[kind].path)throw new Error("Primero sube la foto");compare[kind]=Object.assign({},compare[kind],{date});const {data:cur,error:ce}=await SB.from("daily_entries").select("checks,status,work,incidents,note,photo_path,created_by").eq("horse_id",horseId).eq("entry_date",localDate()).maybeSingle();if(ce)throw ce;const checks=Object.assign({},cur?.checks||{},{compare});const {error}=await SB.from("daily_entries").upsert({horse_id:horseId,entry_date:localDate(),checks,status:cur?.status||null,work:cur?.work||null,incidents:cur?.incidents||null,note:cur?.note||null,photo_path:cur?.photo_path||null,created_by:cur?.created_by||user.id},{onConflict:"horse_id,entry_date"});if(error)throw error;return sbCompareLoad(horseId)};
+window.sbCompareDateSave=async function(sel,kind,date){const {data:{user}}=await SB.auth.getUser();if(!user)throw new Error("Inicia sesión primero");const horseId=sel.dbId;if(!horseId)throw new Error("Elige un caballo");const compare=await sbCompareLoad(horseId);if(!compare[kind]||!compare[kind].path)throw new Error("Primero sube la foto");compare[kind]=Object.assign({},compare[kind],{date});await sbCompareMetaSave(horseId,compare);return sbCompareLoad(horseId)};
 window.sbLogin=async function(email,password){const {data,error}=await SB.auth.signInWithPassword({email,password}); if(error) throw error; return data.user;};
 window.sbLoad=async function(){
  const {data:{user}}=await SB.auth.getUser(); if(!user) return null;
@@ -290,7 +346,7 @@ function statusLabel(v){return v==="green"?"Bien":v==="amber"?"Vigilar":v==="red
 function paintEntry(r){boxes().forEach(function(b){b.checked=((r&&r.checks&&r.checks.hechos)||[]).indexOf(b.dataset.item)>=0});estado=statusLabel(r&&r.status);trabajo=(r&&r.work)||"";document.querySelectorAll("#estado button").forEach(function(b){b.classList.toggle("on",b.dataset.v===estado)});document.querySelectorAll("#trabajo button").forEach(function(b){b.classList.toggle("on",b.dataset.v===trabajo)});$("incidencia").value=(r&&r.incidents)||"";$("nota").value=(r&&r.note)||"";var img=$("fotoPrev");img.removeAttribute("src");img.style.display="none";if(r&&r.photo_path&&window.sbPhotoUrl){var id=sel.dbId;sbPhotoUrl(r.photo_path).then(function(url){if(url&&sel.dbId===id){img.src=url;img.style.display="block"}}).catch(function(){})}upd();var n=$("latestNotice");if(r){var fecha=new Date(r.entry_date+"T00:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});n.innerHTML="<b>Último parte de "+esc(sel.name)+": "+esc(fecha)+".</b>"+(r.note?"<br>“"+esc(r.note)+"”":"")+(r.incidents?"<br>Incidencias: "+esc(r.incidents):"")}else{n.innerHTML="<b>Aún no hay un parte guardado de "+esc(sel.name)+".</b> Cuando Alexandra lo guarde, aparecerá aquí al actualizar."}}
 function loadEntries(){if(!sel.dbId||!window.sbEntries)return Promise.resolve();var id=sel.dbId;return sbEntries(id).then(function(rows){if(sel.dbId!==id)return;entriesByHorse[id]=rows;var h=$("historial");h.innerHTML="";if(!rows.length){h.innerHTML="<div>Aún no hay partes guardados para "+esc(sel.name)+".</div>";paintEntry(null)}else{rows.forEach(function(r){var d=document.createElement("div");var checks=(r.checks&&r.checks.hechos)||[];d.textContent=r.entry_date+" · "+(checks.join(" · ")||"sin checks")+(r.status?" · "+statusLabel(r.status):"")+(r.work?" · "+r.work:"")+(r.incidents?" · "+r.incidents:"")+(r.note?" · "+r.note:"");h.appendChild(d)});var today=rows.find(function(r){return r.entry_date===localDate()});paintEntry(role==="admin"?(today||null):rows[0])}badges();paintCalendar()}).catch(function(e){$("latestNotice").innerHTML="<b>No se pudieron cargar los datos:</b> "+esc(e.message);toast("Historial: "+e.message)})}
 function fmtCompareDate(v){if(!v)return"Fecha: sin poner";var d=new Date(String(v).slice(0,10)+"T00:00:00");return isNaN(d)?"Fecha: "+v:"Fecha: "+d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})} function clearCompare(){compareState={};["fotoAntes","fotoDespues"].forEach(function(id){$(id).value=""});["fotoAntesPrev","fotoDespuesPrev"].forEach(function(id){var i=$(id);i.removeAttribute("src");i.style.display="none"});["fechaAntes","fechaDespues"].forEach(function(id){$(id).value="";delete $(id).dataset.dirty});$("fechaAntesTexto").textContent="Fecha: sin poner";$("fechaDespuesTexto").textContent="Fecha: sin poner";$("fotoAntesHint").textContent="Toca para subirla";$("fotoDespuesHint").textContent="Toca para subirla"}
-function paintCompare(compare){compareState=Object.assign({},compare||{});var id=sel.dbId;[["before","fotoAntesPrev","fechaAntes","fotoAntesHint","fechaAntesTexto","Antes guardado · toca solo si quieres cambiarlo"],["after","fotoDespuesPrev","fechaDespues","fotoDespuesHint","fechaDespuesTexto","Última subida · toca para poner una nueva"]].forEach(function(cfg){var item=compareState[cfg[0]],img=$(cfg[1]),dateEl=$(cfg[2]),pending=$(cfg[0]==="before"?"fotoAntes":"fotoDespues");if(pending&&pending.files&&pending.files[0]){$(cfg[4]).textContent=fmtCompareDate(dateEl.value||(item&&item.date));return}if(!dateEl.dataset.dirty)dateEl.value=String((item&&item.date)||"").slice(0,10);$(cfg[4]).textContent=fmtCompareDate(dateEl.value);$(cfg[3]).textContent=item?cfg[5]:"Toca para subirla";img.removeAttribute("src");img.style.display="none";if(item&&item.path&&window.sbPhotoUrl){sbPhotoUrl(item.path).then(function(url){if(url&&sel.dbId===id){img.onerror=function(){img.style.display="none";$(cfg[3]).textContent="Foto guardada, pero no se pudo mostrar · toca Actualizar datos"};img.src=url;img.style.display="block"}}).catch(function(e){if(sel.dbId===id)$(cfg[3]).textContent="Foto guardada, pero no se pudo abrir: "+e.message})}})}
+function paintCompare(compare){compareState=Object.assign({},compare||{});var id=sel.dbId;[["before","fotoAntesPrev","fechaAntes","fotoAntesHint","fechaAntesTexto","Antes guardado · toca solo si quieres cambiarlo"],["after","fotoDespuesPrev","fechaDespues","fotoDespuesHint","fechaDespuesTexto","Última subida · toca para poner una nueva"]].forEach(function(cfg){var item=compareState[cfg[0]],img=$(cfg[1]),dateEl=$(cfg[2]),pending=$(cfg[0]==="before"?"fotoAntes":"fotoDespues");if(pending&&pending.files&&pending.files[0]){$(cfg[4]).textContent=fmtCompareDate(dateEl.value||(item&&item.date));return}if(!dateEl.dataset.dirty)dateEl.value=String((item&&item.date)||"").slice(0,10);$(cfg[4]).textContent=fmtCompareDate(dateEl.value);$(cfg[3]).textContent=item?cfg[5]:"Toca para subirla";if(!item){img.removeAttribute("src");img.style.display="none"}if(item&&item.path&&window.sbPhotoUrl){sbPhotoUrl(item.path).then(function(url){if(url&&sel.dbId===id){var probe=new Image();probe.onload=function(){if(sel.dbId===id){img.src=url;img.style.display="block"}};probe.onerror=function(){if(sel.dbId===id)$(cfg[3]).textContent="Foto guardada, pero no se pudo mostrar · toca Actualizar datos"};probe.src=url}}).catch(function(e){if(sel.dbId===id)$(cfg[3]).textContent="Foto guardada, pero no se pudo abrir: "+e.message})}})}
 function loadCompare(){if(!sel.dbId||!window.sbCompareLoad){clearCompare();return Promise.resolve()}var id=sel.dbId;return sbCompareLoad(id).then(function(compare){if(sel.dbId===id)paintCompare(compare)}).catch(function(e){if(sel.dbId===id)toast("Foto comparativa: "+e.message)})}
 function resetDay(){boxes().forEach(function(b){b.checked=false});estado="";trabajo="";document.querySelectorAll("#estado button,#trabajo button").forEach(function(b){b.classList.remove("on")});$("incidencia").value="";$("nota").value="";["foto","fotoInc"].forEach(function(id){$(id).value=""});["fotoPrev","fotoIncPrev"].forEach(function(id){var i=$(id);i.removeAttribute("src");i.style.display="none"});clearCompare();$("notice").style.display="none";setHealth({});upd()}
 function paintFicha(){var h=allHorses.find(function(x){return x.id===sel.dbId})||{};if(h.ration)$("fichaRation").textContent=h.ration;if(h.medication)$("fichaMedication").textContent=h.medication;if(h.emergency)$("fichaEmergency").textContent=h.emergency}
