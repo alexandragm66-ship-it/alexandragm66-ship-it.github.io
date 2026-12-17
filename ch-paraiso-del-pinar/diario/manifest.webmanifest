@@ -1,0 +1,26 @@
+{
+  "name": "Panel diario · CH Paraíso del Pinar",
+  "short_name": "Panel diario",
+  "description": "Diario privado de caballos de CH Paraíso del Pinar · Alexandra Díaz",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10281d",
+  "theme_color": "#10281d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
