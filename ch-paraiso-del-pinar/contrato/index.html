@@ -467,6 +467,14 @@ $("btnFirmar").addEventListener("click",async function(){
         throw new Error(msg);
       }
     }
+    // Verificación real: el PDF debe poder leerse de vuelta desde la app
+    // (misma vía que verán la clienta y Alexandra como administradora).
+    var ver=await SB.rpc("get_signed_contract",{p_horse_id:horseId});
+    var vrow=ver.data?(Array.isArray(ver.data)?ver.data[0]:ver.data):null;
+    if(ver.error||!vrow||!vrow.pdf_base64||vrow.pdf_base64.length<100){
+      throw new Error("El contrato se envió pero no se pudo verificar guardado en la app. Inténtalo otra vez o avisa a Alexandra.");
+    }
+    var hh=horses.find(function(x){return x.id===horseId});if(hh)hh.contract_path="db:"+horseId;
     // Copia para el cliente
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileName;a.click();
     var ok=$("okBox");ok.style.display="block";
