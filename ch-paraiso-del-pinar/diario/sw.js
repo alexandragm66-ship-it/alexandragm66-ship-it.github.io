@@ -2,8 +2,8 @@
    Red primero para la página (nunca servir una versión vieja si hay conexión);
    caché solo como reserva sin conexión. Los datos y cualquier origen externo
    pasan directos, sin cachear: los datos siempre son los de la base de datos. */
-var CACHE="paraiso-del-pinar-v11-cliente-partes-20261217";
-var CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
+var CACHE="paraiso-del-pinar-v12-icono-logo-20261217";
+var CORE=["./","./index.html","./manifest.webmanifest","./icon.svg","./apple-touch-icon.png","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}));
 });
