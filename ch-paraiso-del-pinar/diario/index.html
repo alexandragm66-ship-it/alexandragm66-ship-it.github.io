@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!-- diario-version:2026-12-17-video-fondo-ios-v2 --><link rel="preconnect" href="https://bgqxdiqjufkehjmfwais.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><title>Paraíso del Pinar · CH Paraíso del Pinar</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><!-- diario-version:2026-12-17-video-fondo-ale-v3 --><link rel="preconnect" href="https://bgqxdiqjufkehjmfwais.supabase.co" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><title>Paraíso del Pinar · CH Paraíso del Pinar</title>
 <meta name="theme-color" content="#10281d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -619,7 +619,7 @@ var deferredInstall=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;var b=$("installBtn");if(b)b.hidden=false});
 $("installBtn").addEventListener("click",function(){if(!deferredInstall){toast("Usa los pasos de abajo para añadirlo");return}deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;$("installBtn").hidden=true})});
 if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone){var st=$("installState");if(st)st.textContent="✓ Ya lo estás usando como app desde tu pantalla de inicio."}
-if("serviceWorker" in navigator&&location.protocol==="https:"){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});navigator.serviceWorker.register("sw.js?v=20261217b",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})}
+if("serviceWorker" in navigator&&location.protocol==="https:"){var hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW&&!reloaded){reloaded=true;location.reload()}});navigator.serviceWorker.register("sw.js?v=20261217c",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})}
 </script><script>
 /* Fondo en movimiento iOS: arranca ya (sin esperar load/idle), muted
    por propiedad y atributo, playsinline, reintento al primer toque y
@@ -635,8 +635,8 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){var hadSW=!!navig
     if(started||!pending())return;
     if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     started=true;
-    b64url("../assets/7b27c717cc2e.webp.b64","image/webp").then(function(u){if(pending()&&fb){fbUrl=u;fb.src=u;fb.classList.add("on")}else URL.revokeObjectURL(u)}).catch(function(){});
-    b64url("../assets/842bf4747677.mp4.b64","video/mp4").then(function(u){
+    b64url("../assets/4699daf3591d.webp.b64","image/webp").then(function(u){if(pending()&&fb){fbUrl=u;fb.src=u;fb.classList.add("on")}else URL.revokeObjectURL(u)}).catch(function(){});
+    b64url("../assets/a103bbea6ce7.mp4.b64","video/mp4").then(function(u){
       if(!pending()){URL.revokeObjectURL(u);started=false;return}
       url=u;v.muted=true;v.defaultMuted=true;v.setAttribute("muted","");v.src=u;v.load();tryPlay();
     }).catch(function(){started=false});
