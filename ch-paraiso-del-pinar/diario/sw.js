@@ -4,7 +4,7 @@
    pasan directos, sin cachear: los datos siempre son los de la base de datos.
    Iconos PNG: se guardan decodificados desde su .b64 para que la pantalla de
    inicio tenga el logo aunque el servidor aún no sirva el PNG directo. */
-var CACHE="paraiso-del-pinar-v14-icono-logo-20261217";
+var CACHE="paraiso-del-pinar-v15-foto-perfil-20261217";
 var CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 var ICONS=["./apple-touch-icon.png","./icon-192.png","./icon-512.png"];
 function iconResponse(path){
